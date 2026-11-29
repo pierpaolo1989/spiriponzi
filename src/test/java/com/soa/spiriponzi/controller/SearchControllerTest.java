@@ -92,7 +92,7 @@ class SearchControllerTest {
         var pageResults = (List<?>) model.get("pageResults");
         assertEquals(1, pageResults.size());
         var result = (com.soa.spiriponzi.dto.SearchResultDto) pageResults.get(0);
-        assertEquals("Università Ponzi", result.getTitle());
-        assertEquals("/universita-ponzi", result.getUrl());
+        assertEquals("Ponzi University", result.getTitle());
+        assertEquals("/ponzi-university", result.getUrl());
     }
 }

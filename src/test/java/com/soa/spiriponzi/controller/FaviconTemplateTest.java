@@ -29,7 +29,7 @@ class FaviconTemplateTest {
     void sitemapIncludesThePonziUniversityPage() throws IOException {
         String sitemap = Files.readString(Path.of("src/main/resources/static/sitemap.xml"));
 
-        assertTrue(sitemap.contains("<loc>https://www.spiriponzi.cloud/universita-ponzi</loc>"));
+        assertTrue(sitemap.contains("<loc>https://www.spiriponzi.cloud/ponzi-university</loc>"));
     }
 
     @Test

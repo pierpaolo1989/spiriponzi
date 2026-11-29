@@ -138,25 +138,27 @@ class AdminWithdrawalWebTest {
 
     @Test
     void ponziUniversityIsPublicIndexableAndDiscoverable() throws Exception {
-        String html = mvc.perform(get("/universita-ponzi").servletPath("/universita-ponzi"))
+        String html = mvc.perform(get("/ponzi-university").servletPath("/ponzi-university"))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
 
         assertTrue(html.contains("<meta name=\"robots\" content=\"index, follow\">"));
         assertFalse(html.contains("noindex"));
-        assertTrue(html.contains("https://www.spiriponzi.cloud/universita-ponzi"));
-        assertTrue(html.contains("Dieci tappe"));
+        assertTrue(html.contains("https://www.spiriponzi.cloud/ponzi-university"));
+        assertTrue(html.contains("<html lang=\"en\""));
+        assertTrue(html.contains("Ten case studies"));
         assertTrue(html.contains("Bernard Madoff"));
         assertTrue(html.contains("Finiko"));
-        assertTrue(html.contains("17,5 miliardi di capitale netto"));
-        assertTrue(html.contains("100 milioni di dollari"));
+        assertTrue(html.contains("approximately $17.5 billion in net principal deposited"));
+        assertTrue(html.contains("approximately $100 million"));
+        assertTrue(html.contains("Kirill Doronin, Eduard Sabirov and Zygmunt Zygmuntovich"));
 
         String homepage = mvc.perform(get("/").servletPath(""))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        assertTrue(homepage.contains("href=\"/universita-ponzi\""));
+        assertTrue(homepage.contains("href=\"/ponzi-university\""));
 
-        assertTrue(mvc.perform(get("/ponzi-university").servletPath("/ponzi-university"))
+        assertTrue(mvc.perform(get("/universita-ponzi").servletPath("/universita-ponzi"))
                 .andExpect(status().is3xxRedirection())
-                .andReturn().getResponse().getRedirectedUrl().endsWith("/universita-ponzi"));
+                .andReturn().getResponse().getRedirectedUrl().endsWith("/ponzi-university"));
     }
 
     @Test
