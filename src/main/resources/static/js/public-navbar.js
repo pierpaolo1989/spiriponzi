@@ -1,8 +1,9 @@
 document.querySelectorAll(".public-navbar").forEach((navbar) => {
 	const toggle = navbar.querySelector(".public-nav-toggle");
 	const links = navbar.querySelector(".public-nav-links");
+	const icon = toggle?.querySelector("i");
 
-	if (!toggle || !links) {
+	if (!toggle || !links || !icon) {
 		return;
 	}
 
@@ -13,7 +14,8 @@ document.querySelectorAll(".public-navbar").forEach((navbar) => {
 			"aria-label",
 			open ? "Close navigation menu" : "Open navigation menu"
 		);
-		toggle.innerHTML = `<i class="fas fa-${open ? "times" : "bars"}" aria-hidden="true"></i>`;
+		icon.classList.toggle("fa-times", open);
+		icon.classList.toggle("fa-bars", !open);
 	};
 
 	toggle.addEventListener("click", () => {

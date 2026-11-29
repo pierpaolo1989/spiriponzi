@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover">
+    <meta name="description" content="Dieci casi storici di frodi Ponzi e piramidi finanziarie: importi documentati, fonti e segnali d'allarme.">
+    <meta name="robots" content="index, follow">
+    <meta name="author" content="SOA Information technology">
+    <link rel="canonical" href="https://www.spiriponzi.cloud/universita-ponzi">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Spiriponzi">
+    <meta property="og:locale" content="it_IT">
+    <meta property="og:title" content="Università Ponzi: 10 frodi finanziarie storiche">
+    <meta property="og:description" content="Dieci casi storici di frodi Ponzi e piramidi finanziarie, con importi, fonti e segnali d'allarme.">
+    <meta property="og:url" content="https://www.spiriponzi.cloud/universita-ponzi">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Università Ponzi: 10 frodi finanziarie storiche">
+    <meta name="twitter:description" content="Dieci casi storici di frodi Ponzi e piramidi finanziarie, con importi, fonti e segnali d'allarme.">
+
+    <title>Università Ponzi: 10 frodi finanziarie storiche | Spiriponzi</title>
+
+    <link rel="icon" type="image/x-icon" th:href="@{/img/favicon.ico}">
+    <th:block th:replace="~{fragments/pwa-head :: pwaHead}"></th:block>
+    <link th:href="@{/vendor/fontawesome-free/css/all.min.css}" rel="stylesheet" type="text/css">
+    <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i"
+        rel="stylesheet">
+    <link th:href="@{/css/sb-admin-2.css}" rel="stylesheet">
+    <link th:href="@{/css/public-pages.css}" rel="stylesheet">
+    <link th:href="@{/css/ponzi-university.css}" rel="stylesheet">
+    <script defer th:src="@{/js/public-navbar.js}"></script>
+</head>
+
+<body class="bg-gradient-primary">
+<nav class="public-navbar" aria-label="Navigazione principale">
+    <div class="public-navbar-content">
+        <a class="public-brand" th:href="@{/index}" aria-label="Spiriponzi - home">
+            <img th:src="@{/img/spiriponzi-mark.svg}" alt="" aria-hidden="true">
+            <span class="public-brand-copy">
+                <span class="public-brand-name">Spiriponzi</span>
+                <span class="public-brand-tagline">Un modo siciliano per dire denaro</span>
+            </span>
+        </a>
+        <button class="public-nav-toggle" type="button" aria-label="Apri il menu di navigazione"
+            aria-expanded="false" aria-controls="publicNavLinks">
+            <i class="fas fa-bars" aria-hidden="true"></i>
+        </button>
+        <div class="public-nav-links" id="publicNavLinks">
+            <a th:href="@{/faq}">FAQ</a>
+            <a th:href="@{/universita-ponzi}" aria-current="page">Università Ponzi</a>
+            <a th:href="@{/terms}">Termini</a>
+            <a th:href="@{/login}">Accedi</a>
+            <a th:href="@{/register}">Registrati</a>
+        </div>
+    </div>
+</nav>
+
+<main class="public-page ponzi-page">
+    <header class="public-hero shadow ponzi-hero">
+        <div class="small text-uppercase font-weight-bold mb-2">Una mappa delle frodi finanziarie</div>
+        <h1 class="h2">Università Ponzi</h1>
+        <p>Dieci tappe, da Charles Ponzi a Finiko: come funzionavano alcuni celebri schemi e quali segnali avrebbero meritato attenzione.</p>
+    </header>
+
+    <aside class="alert alert-info ponzi-note" role="note">
+        <strong>Una guida educativa, non una classifica.</strong>
+        Le cifre sono stime riportate in epoche e valute diverse: raccolta, perdite e saldi fittizi non sono misure equivalenti.
+        Alcuni casi sono schemi piramidali o frodi d'investimento con dinamiche simili a un Ponzi, non esempi identici.
+    </aside>
+
+    <section class="card shadow-sm public-section ponzi-map-card" aria-labelledby="map-title">
+        <div class="card-body">
+            <div class="ponzi-section-kicker">Il percorso</div>
+            <h2 id="map-title">Scegli una tappa</h2>
+            <p class="text-muted">Tocca un nodo per raggiungere la storia. Puoi poi proseguire alla tappa successiva.</p>
+            <ol class="ponzi-map">
+                <li><a href="#case-01"><span class="ponzi-map-number">01</span><span class="ponzi-map-label">Charles Ponzi<small>1919-1920</small></span></a></li>
+                <li><a href="#case-02"><span class="ponzi-map-number">02</span><span class="ponzi-map-label">MMM<small>1994-1997</small></span></a></li>
+                <li><a href="#case-03"><span class="ponzi-map-number">03</span><span class="ponzi-map-label">Tom Petters<small>anni 1990-2008</small></span></a></li>
+                <li><a href="#case-04"><span class="ponzi-map-number">04</span><span class="ponzi-map-label">Bernard Madoff<small>anni 1990-2008</small></span></a></li>
+                <li><a href="#case-05"><span class="ponzi-map-number">05</span><span class="ponzi-map-label">R. Allen Stanford<small>anni 1990-2009</small></span></a></li>
+                <li><a href="#case-06"><span class="ponzi-map-number">06</span><span class="ponzi-map-label">Scott Rothstein<small>2005-2009</small></span></a></li>
+                <li><a href="#case-07"><span class="ponzi-map-number">07</span><span class="ponzi-map-label">Lou Pearlman<small>1980s-2008</small></span></a></li>
+                <li><a href="#case-08"><span class="ponzi-map-number">08</span><span class="ponzi-map-label">ZeekRewards<small>2011-2012</small></span></a></li>
+                <li><a href="#case-09"><span class="ponzi-map-number">09</span><span class="ponzi-map-label">BitConnect<small>2016-2018</small></span></a></li>
+                <li><a href="#case-10"><span class="ponzi-map-number">10</span><span class="ponzi-map-label">Finiko<small>2018-2021</small></span></a></li>
+            </ol>
+        </div>
+    </section>
+
+    <div class="ponzi-stories">
+        <article class="card shadow-sm ponzi-story" id="case-01" tabindex="-1">
+            <div class="card-body">
+                <div class="ponzi-story-heading"><span class="ponzi-story-number">01</span><span>1919-1920 · Stati Uniti</span></div>
+                <h2>Charles Ponzi: il nome che è diventato un modello</h2>
+                <div class="ponzi-story-grid">
+                    <p><strong>Il meccanismo.</strong> Prometteva rendimenti del 50% in 45 giorni sostenendo di sfruttare i buoni di risposta postale internazionali. I pagamenti ai primi clienti arrivavano soprattutto dal denaro dei nuovi sottoscrittori.</p>
+                    <p><strong>La lezione.</strong> Un rendimento eccezionale non diventa credibile solo perché alcuni clienti vengono pagati. Le verifiche indipendenti sull'attività sottostante non confermavano i volumi dichiarati.</p>
+                </div>
+                <p class="ponzi-scale"><strong>Perdite stimate:</strong> 20 milioni di dollari del 1920, circa 243 milioni di dollari del 2025 al netto dell'inflazione.</p>
+                <p class="ponzi-source">Fonte: <a href="https://www.britannica.com/biography/Charles-Ponzi" target="_blank" rel="noopener noreferrer">Encyclopaedia Britannica</a>.</p>
+                <nav class="ponzi-step-nav" aria-label="Navigazione tappe">
+                    <span></span><a href="#case-02">Prossima tappa <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                </nav>
+            </div>
+        </article>
+
+        <article class="card shadow-sm ponzi-story" id="case-02" tabindex="-1">
+            <div class="card-body">
+                <div class="ponzi-story-heading"><span class="ponzi-story-number">02</span><span>1994-1997 · Russia</span></div>
+                <h2>MMM: la mania azionaria di Sergei Mavrodi</h2>
+                <div class="ponzi-story-grid">
+                    <p><strong>Il meccanismo.</strong> MMM vendette azioni e quote promuovendo aumenti di valore straordinari. La domanda dei nuovi partecipanti sosteneva i prezzi e i pagamenti, fino al crollo della fiducia e della liquidità.</p>
+                    <p><strong>La lezione.</strong> Prezzi stabiliti dall'emittente e rendimenti non collegati a profitti verificabili possono nascondere una dinamica piramidale. Le stime sul numero di partecipanti e sulle perdite non sono uniformi.</p>
+                </div>
+                <p class="ponzi-scale"><strong>Persone che persero i risparmi:</strong> stime storiche comprese tra 5 e 10 milioni; non esiste una stima delle perdite in denaro direttamente comparabile con i casi giudiziari successivi.</p>
+                <p class="ponzi-source">Fonte: <a href="https://en.wikipedia.org/wiki/MMM_(Ponzi_scheme_company)" target="_blank" rel="noopener noreferrer">ricostruzione storica e riferimenti bibliografici</a>.</p>
+                <nav class="ponzi-step-nav" aria-label="Navigazione tappe">
+                    <a href="#case-01"><i class="fas fa-arrow-left" aria-hidden="true"></i> Tappa precedente</a><a href="#case-03">Prossima tappa <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                </nav>
+            </div>
+        </article>
+
+        <article class="card shadow-sm ponzi-story" id="case-03" tabindex="-1">
+            <div class="card-body">
+                <div class="ponzi-story-heading"><span class="ponzi-story-number">03</span><span>Anni 1990-2008 · Stati Uniti</span></div>
+                <h2>Tom Petters: merce che non esisteva</h2>
+                <div class="ponzi-story-grid">
+                    <p><strong>Il meccanismo.</strong> Gli investitori finanziavano presunti acquisti all'ingrosso di elettronica destinata a grandi rivenditori. Ordini, fatture e transazioni venivano falsificati; i fondi raccolti da nuovi investitori coprivano quelli precedenti.</p>
+                    <p><strong>La lezione.</strong> Un'attività commerciale apparentemente concreta va verificata con conferme indipendenti da fornitori e acquirenti, non solo con documenti forniti dal promotore.</p>
+                </div>
+                <p class="ponzi-scale"><strong>Importo contestato:</strong> circa 3,65 miliardi di dollari.</p>
+                <p class="ponzi-source">Fonte: <a href="https://www.justice.gov/usao-mn/pr/tom-petters-sentenced-50-years-prison" target="_blank" rel="noopener noreferrer">Dipartimento di Giustizia degli Stati Uniti</a>.</p>
+                <nav class="ponzi-step-nav" aria-label="Navigazione tappe">
+                    <a href="#case-02"><i class="fas fa-arrow-left" aria-hidden="true"></i> Tappa precedente</a><a href="#case-04">Prossima tappa <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                </nav>
+            </div>
+        </article>
+
+        <article class="card shadow-sm ponzi-story" id="case-04" tabindex="-1">
+            <div class="card-body">
+                <div class="ponzi-story-heading"><span class="ponzi-story-number">04</span><span>Anni 1990-2008 · Stati Uniti</span></div>
+                <h2>Bernard Madoff: l'insospettabile magnate di Wall Street</h2>
+                <div class="ponzi-story-grid">
+                    <p><strong>Il meccanismo.</strong> L'ex presidente del Nasdaq dichiarava operazioni e rendimenti regolari, ma gli estratti conto non corrispondevano a investimenti reali. I rimborsi richiesti dai clienti venivano finanziati con nuovi depositi.</p>
+                    <p><strong>La lezione.</strong> Reputazione e accesso ai mercati non sostituiscono custodia indipendente degli asset, verifiche dei rendiconti e controlli sui flussi di denaro.</p>
+                </div>
+                <p class="ponzi-scale"><strong>Due misure diverse:</strong> 64,8 miliardi di dollari di saldi fittizi nei rendiconti; circa 17,5 miliardi di capitale netto versato (versamenti meno prelievi), calcolato dal curatore prima dei rimborsi successivi.</p>
+                <p class="ponzi-source">Fonti: <a href="https://www.sec.gov/spotlight/madoff.shtml" target="_blank" rel="noopener noreferrer">SEC, caso Madoff</a> e <a href="https://www.madofftrustee.com/" target="_blank" rel="noopener noreferrer">curatore fallimentare</a>.</p>
+                <nav class="ponzi-step-nav" aria-label="Navigazione tappe">
+                    <a href="#case-03"><i class="fas fa-arrow-left" aria-hidden="true"></i> Tappa precedente</a><a href="#case-05">Prossima tappa <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                </nav>
+            </div>
+        </article>
+
+        <article class="card shadow-sm ponzi-story" id="case-05" tabindex="-1">
+            <div class="card-body">
+                <div class="ponzi-story-heading"><span class="ponzi-story-number">05</span><span>Anni 1990-2009 · Stati Uniti e Caraibi</span></div>
+                <h2>R. Allen Stanford: certificati di deposito da sogno</h2>
+                <div class="ponzi-story-grid">
+                    <p><strong>Il meccanismo.</strong> La sua banca offshore vendeva certificati di deposito con rendimenti insolitamente elevati. Le autorità statunitensi hanno contestato che i fondi non fossero investiti come promesso e venissero usati per pagare clienti e finanziare altre attività.</p>
+                    <p><strong>La lezione.</strong> Un prodotto emesso da una banca estera non è automaticamente sicuro: contano la vigilanza effettiva, la trasparenza degli investimenti e la possibilità di verificare le riserve.</p>
+                </div>
+                <p class="ponzi-scale"><strong>Importo contestato:</strong> circa 7 miliardi di dollari.</p>
+                <p class="ponzi-source">Fonte: <a href="https://www.sec.gov/news/press/2009/2009-26.htm" target="_blank" rel="noopener noreferrer">SEC, azione contro Stanford</a>.</p>
+                <nav class="ponzi-step-nav" aria-label="Navigazione tappe">
+                    <a href="#case-04"><i class="fas fa-arrow-left" aria-hidden="true"></i> Tappa precedente</a><a href="#case-06">Prossima tappa <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                </nav>
+            </div>
+        </article>
+
+        <article class="card shadow-sm ponzi-story" id="case-06" tabindex="-1">
+            <div class="card-body">
+                <div class="ponzi-story-heading"><span class="ponzi-story-number">06</span><span>2005-2009 · Florida, Stati Uniti</span></div>
+                <h2>Scott Rothstein: cause legali inventate</h2>
+                <div class="ponzi-story-grid">
+                    <p><strong>Il meccanismo.</strong> L'avvocato vendeva quote di accordi legali riservati che, in molti casi, non esistevano. I documenti e le firme venivano falsificati; gli incassi dei nuovi acquirenti sostenevano i pagamenti promessi.</p>
+                    <p><strong>La lezione.</strong> Un'opportunità “esclusiva” non dovrebbe impedire controlli presso le controparti, i registri e consulenti indipendenti scelti dall'investitore.</p>
+                </div>
+                <p class="ponzi-scale"><strong>Importo riportato:</strong> circa 1,2 miliardi di dollari.</p>
+                <p class="ponzi-source">Fonte: <a href="https://www.justice.gov/usao-sdfl/pr/rothstein-sentenced-50-years-prison" target="_blank" rel="noopener noreferrer">Dipartimento di Giustizia degli Stati Uniti</a>.</p>
+                <nav class="ponzi-step-nav" aria-label="Navigazione tappe">
+                    <a href="#case-05"><i class="fas fa-arrow-left" aria-hidden="true"></i> Tappa precedente</a><a href="#case-07">Prossima tappa <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                </nav>
+            </div>
+        </article>
+
+        <article class="card shadow-sm ponzi-story" id="case-07" tabindex="-1">
+            <div class="card-body">
+                <div class="ponzi-story-heading"><span class="ponzi-story-number">07</span><span>Anni 1980-2008 · Stati Uniti</span></div>
+                <h2>Lou Pearlman: compagnie aeree fantasma</h2>
+                <div class="ponzi-story-grid">
+                    <p><strong>Il meccanismo.</strong> Il manager dei Backstreet Boys e degli *NSYNC attirò risparmiatori in società di leasing aereo presentate come redditizie. Le compagnie e i bilanci erano in parte fittizi; i fondi dei nuovi investitori coprivano quelli precedenti.</p>
+                    <p><strong>La lezione.</strong> Marchi famosi e successi in un settore non certificano la solidità di un investimento separato promosso dalla stessa persona.</p>
+                </div>
+                <p class="ponzi-scale"><strong>Debiti dichiarati:</strong> oltre 300 milioni di dollari nella procedura fallimentare; questa cifra descrive i debiti, non una misura auditata delle perdite nette.</p>
+                <p class="ponzi-source">Fonte: <a href="https://www.justice.gov/usao-flm/pr/lou-pearlman-sentenced-25-years-prison" target="_blank" rel="noopener noreferrer">Dipartimento di Giustizia degli Stati Uniti</a>.</p>
+                <nav class="ponzi-step-nav" aria-label="Navigazione tappe">
+                    <a href="#case-06"><i class="fas fa-arrow-left" aria-hidden="true"></i> Tappa precedente</a><a href="#case-08">Prossima tappa <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                </nav>
+            </div>
+        </article>
+
+        <article class="card shadow-sm ponzi-story" id="case-08" tabindex="-1">
+            <div class="card-body">
+                <div class="ponzi-story-heading"><span class="ponzi-story-number">08</span><span>2011-2012 · Stati Uniti</span></div>
+                <h2>ZeekRewards: premi e rendimenti da una rete online</h2>
+                <div class="ponzi-story-grid">
+                    <p><strong>Il meccanismo.</strong> Il programma promuoveva partecipazioni e “profitti” legati a un'asta online. La SEC lo descrisse come una combinazione di schema Ponzi e piramidale: gran parte dei pagamenti dipendeva dagli apporti dei nuovi partecipanti.</p>
+                    <p><strong>La lezione.</strong> Se i rendimenti dipendono soprattutto dal reclutamento o dal denaro in ingresso, e non da ricavi verificabili verso clienti reali, il rischio è elevato.</p>
+                </div>
+                <p class="ponzi-scale"><strong>Importo riportato:</strong> oltre 600 milioni di dollari raccolti secondo le contestazioni della SEC.</p>
+                <p class="ponzi-source">Fonte: <a href="https://www.sec.gov/news/press/2012/2012-160.htm" target="_blank" rel="noopener noreferrer">SEC, caso ZeekRewards</a>.</p>
+                <nav class="ponzi-step-nav" aria-label="Navigazione tappe">
+                    <a href="#case-07"><i class="fas fa-arrow-left" aria-hidden="true"></i> Tappa precedente</a><a href="#case-09">Prossima tappa <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                </nav>
+            </div>
+        </article>
+
+        <article class="card shadow-sm ponzi-story" id="case-09" tabindex="-1">
+            <div class="card-body">
+                <div class="ponzi-story-heading"><span class="ponzi-story-number">09</span><span>2016-2018 · internazionale</span></div>
+                <h2>BitConnect: profitti automatici con le criptovalute</h2>
+                <div class="ponzi-story-grid">
+                    <p><strong>Il meccanismo.</strong> La piattaforma prometteva rendimenti attraverso un presunto bot di trading e un programma di prestito in criptovalute. I promotori furono accusati di aver usato i fondi dei nuovi partecipanti per pagare quelli precedenti.</p>
+                    <p><strong>La lezione.</strong> Un algoritmo segreto e un rendimento “automatico” non sono prove di profitti: servono registri verificabili, custodia trasparente e controlli indipendenti.</p>
+                </div>
+                <p class="ponzi-scale"><strong>Importo contestato:</strong> 2,4 miliardi di dollari nella contestazione globale del Dipartimento di Giustizia; non equivale alla somma recuperata né a una stima aggiornata al valore attuale dei token.</p>
+                <p class="ponzi-source">Fonte: <a href="https://www.justice.gov/archives/opa/pr/bitconnect-founder-indicted-global-24-billion-cryptocurrency-scheme" target="_blank" rel="noopener noreferrer">Dipartimento di Giustizia degli Stati Uniti, 2022</a>.</p>
+                <nav class="ponzi-step-nav" aria-label="Navigazione tappe">
+                    <a href="#case-08"><i class="fas fa-arrow-left" aria-hidden="true"></i> Tappa precedente</a><a href="#case-10">Prossima tappa <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                </nav>
+            </div>
+        </article>
+
+        <article class="card shadow-sm ponzi-story" id="case-10" tabindex="-1">
+            <div class="card-body">
+                <div class="ponzi-story-heading"><span class="ponzi-story-number">10</span><span>2018-2021 · Russia</span></div>
+                <h2>Finiko: rendimenti crypto promessi ogni giorno</h2>
+                <div class="ponzi-story-grid">
+                    <p><strong>Il meccanismo.</strong> La piattaforma attirava depositi in criptovaluta promettendo guadagni rapidi e prelievi facili. Quando nuovi versamenti e fiducia non bastarono più, i pagamenti si bloccarono e molti clienti non recuperarono i fondi.</p>
+                    <p><strong>La lezione.</strong> La parola “crypto” non elimina il rischio di controparte. Verifica chi controlla le chiavi, come vengono generati i rendimenti e se i prelievi sono davvero indipendenti dai nuovi depositi.</p>
+                </div>
+                <p class="ponzi-scale"><strong>Perdite stimate:</strong> circa 100 milioni di dollari secondo l'inchiesta di The Bell del 2021. Altre stime circolate all'epoca erano molto diverse e non risultano verificate in modo indipendente.</p>
+                <p class="ponzi-source">Fonte: <a href="https://en.thebell.io/russians-lose-millions-as-finico-pyramid-scheme-collapses/" target="_blank" rel="noopener noreferrer">The Bell, ricostruzione del 9 agosto 2021</a>.</p>
+                <nav class="ponzi-step-nav" aria-label="Navigazione tappe">
+                    <a href="#case-09"><i class="fas fa-arrow-left" aria-hidden="true"></i> Tappa precedente</a><a href="#map-title">Torna alla mappa <i class="fas fa-arrow-up" aria-hidden="true"></i></a>
+                </nav>
+            </div>
+        </article>
+    </div>
+
+    <aside class="ponzi-takeaway">
+        <span class="ponzi-takeaway-icon"><i class="fas fa-shield-alt" aria-hidden="true"></i></span>
+        <div>
+            <h2>Tre domande prima di fidarsi</h2>
+            <ul class="mb-0">
+                <li>Da dove arrivano davvero i rendimenti?</li>
+                <li>Una persona indipendente può verificare attività, custodia e rendiconti?</li>
+                <li>Posso ritirare i fondi senza dipendere dai nuovi iscritti?</li>
+            </ul>
+        </div>
+    </aside>
+</main>
+
+<footer class="public-site-footer">
+    <span>Contenuto a scopo educativo; non è consulenza finanziaria né un invito a investire.</span>
+    <a class="public-footer-brand" th:href="@{/index}">
+        <img th:src="@{/img/spiriponzi-mark.svg}" alt="" aria-hidden="true">
+        Spiriponzi
+    </a>
+</footer>
+
+<script th:src="@{/vendor/jquery/jquery.min.js}"></script>
+<script th:src="@{/vendor/jquery-easing/jquery.easing.min.js}"></script>
+<script th:src="@{/js/sb-admin-2.min.js}"></script>
+<th:block th:replace="~{fragments/cloudflare-analytics}"></th:block>
+</body>
+</html>

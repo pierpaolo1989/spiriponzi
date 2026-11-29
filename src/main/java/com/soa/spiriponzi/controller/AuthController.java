@@ -69,6 +69,16 @@ public class AuthController {
 		return "terms";
 	}
 
+	@GetMapping("/universita-ponzi")
+	public String ponziUniversity() {
+		return "ponzi-university";
+	}
+
+	@GetMapping("/ponzi-university")
+	public String legacyPonziUniversity() {
+		return "redirect:/universita-ponzi";
+	}
+
 	@GetMapping("/login")
 	public String loginForm() {
 		return "login";

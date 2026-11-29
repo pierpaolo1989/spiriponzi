@@ -2,6 +2,9 @@ package com.soa.spiriponzi.service;
 
 import java.util.Properties;
 
+import jakarta.mail.BodyPart;
+import jakarta.mail.Multipart;
+import jakarta.mail.Part;
 import jakarta.mail.Session;
 import jakarta.mail.internet.MimeMessage;
 import freemarker.template.Configuration;
@@ -16,6 +19,26 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class EmailServiceImplTest {
+
+    @Test
+    void adminLoginCodeIsIsolatedAndEasyToCopyInBothEmailFormats() throws Exception {
+        Configuration configuration = mock(Configuration.class);
+        JavaMailSender mailSender = mock(JavaMailSender.class);
+        MimeMessage message = new MimeMessage(Session.getInstance(new Properties()));
+        when(mailSender.createMimeMessage()).thenReturn(message);
+        EmailServiceImpl emailService = new EmailServiceImpl(configuration, mailSender);
+        ReflectionTestUtils.setField(emailService, "fromAddress", "info@spiriponzi.cloud");
+
+        emailService.sendAdminLoginCode("admin@example.com", "012345");
+
+        verify(mailSender).send(message);
+        message.saveChanges();
+        assertEquals("admin@example.com", message.getAllRecipients()[0].toString());
+        assertEquals("Spiriponzi admin sign-in verification code", message.getSubject());
+        String plainText = findTextPart(message, "text/plain");
+        assertTrue(plainText.lines().anyMatch("012345"::equals), plainText);
+        assertTrue(findTextPart(message, "text/html").contains(">012345</strong>"));
+    }
 
     @Test
     void supportTicketIsSentToSupportWithRequesterAsReplyTo() throws Exception {
@@ -35,5 +58,22 @@ class EmailServiceImplTest {
         assertEquals("player@example.com", message.getReplyTo()[0].toString());
         assertEquals("Spiriponzi support request: Missing credit", message.getSubject());
         assertTrue(message.getContent().toString().contains("Survey reward is missing."));
+    }
+
+    private String findTextPart(Part part, String mimeType) throws Exception {
+        Object content = part.getContent();
+        if (content instanceof Multipart multipart) {
+            for (int i = 0; i < multipart.getCount(); i++) {
+                BodyPart bodyPart = multipart.getBodyPart(i);
+                String text = findTextPart(bodyPart, mimeType);
+                if (text != null) {
+                    return text;
+                }
+            }
+        }
+        if (part.isMimeType(mimeType) && content instanceof String text) {
+            return text;
+        }
+        return null;
     }
 }

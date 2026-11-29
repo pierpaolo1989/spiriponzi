@@ -1,0 +1,273 @@
+.ponzi-page {
+	max-width: 1100px;
+	padding-top: 116px;
+}
+
+.ponzi-hero {
+	background: radial-gradient(circle at 88% 12%, rgba(255, 255, 255, 0.15), transparent 25%),
+		linear-gradient(120deg, #1d315f, #4e73df);
+}
+
+.ponzi-hero h1 {
+	font-size: clamp(2rem, 5vw, 3rem);
+}
+
+.ponzi-note {
+	border: 0;
+	border-radius: 0.75rem;
+	line-height: 1.65;
+}
+
+.ponzi-map-card {
+	border: 0;
+	border-radius: 12px;
+	margin-bottom: 1.5rem;
+}
+
+.ponzi-section-kicker {
+	color: #4e73df;
+	font-size: 0.75rem;
+	font-weight: 800;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+}
+
+.ponzi-map-card h2 {
+	color: #3a3b45;
+	font-size: 1.3rem;
+	font-weight: 800;
+	margin: 0.35rem 0;
+}
+
+.ponzi-map {
+	display: grid;
+	gap: 0.75rem;
+	grid-template-columns: repeat(5, minmax(0, 1fr));
+	list-style: none;
+	margin: 1.25rem 0 0;
+	padding: 0;
+}
+
+.ponzi-map a {
+	align-items: center;
+	background: #f8f9fc;
+	border: 1px solid #e3e8f7;
+	border-radius: 0.65rem;
+	color: #3a3b45;
+	display: flex;
+	gap: 0.65rem;
+	height: 100%;
+	min-height: 66px;
+	padding: 0.55rem;
+	text-decoration: none;
+	transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.ponzi-map a:hover,
+.ponzi-map a:focus {
+	background: #eef2ff;
+	border-color: #9aadef;
+	color: #243b73;
+	transform: translateY(-2px);
+}
+
+.ponzi-map-number,
+.ponzi-story-number {
+	align-items: center;
+	background: linear-gradient(145deg, #263d75, #4e73df);
+	border-radius: 50%;
+	color: #fff;
+	display: inline-flex;
+	flex: 0 0 2.2rem;
+	font-size: 0.78rem;
+	font-weight: 800;
+	height: 2.2rem;
+	justify-content: center;
+}
+
+.ponzi-map-label {
+	font-size: 0.78rem;
+	font-weight: 800;
+	line-height: 1.2;
+}
+
+.ponzi-map-label small {
+	color: #858796;
+	display: block;
+	font-size: 0.68rem;
+	font-weight: 600;
+	margin-top: 0.2rem;
+}
+
+.ponzi-stories {
+	display: grid;
+	gap: 1rem;
+}
+
+.ponzi-story {
+	border: 0;
+	border-radius: 12px;
+	scroll-margin-top: 100px;
+}
+
+.ponzi-story:focus {
+	outline: 3px solid rgba(78, 115, 223, 0.5);
+	outline-offset: 3px;
+}
+
+.ponzi-story-heading {
+	align-items: center;
+	color: #4e73df;
+	display: flex;
+	font-size: 0.75rem;
+	font-weight: 800;
+	gap: 0.6rem;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+.ponzi-story-number {
+	flex-basis: 2rem;
+	height: 2rem;
+	letter-spacing: 0;
+}
+
+.ponzi-story h2 {
+	color: #3a3b45;
+	font-size: 1.25rem;
+	font-weight: 800;
+	margin: 0.8rem 0 1rem;
+}
+
+.ponzi-story-grid {
+	display: grid;
+	gap: 1.25rem;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ponzi-story-grid p {
+	color: #6e707e;
+	line-height: 1.65;
+	margin: 0;
+}
+
+.ponzi-story-grid strong,
+.ponzi-scale strong {
+	color: #3a3b45;
+}
+
+.ponzi-scale {
+	background: #f8f9fc;
+	border-left: 3px solid #4e73df;
+	color: #6e707e;
+	line-height: 1.55;
+	margin: 1rem 0;
+	padding: 0.75rem 1rem;
+}
+
+.ponzi-source {
+	color: #858796;
+	font-size: 0.78rem;
+	margin: -0.5rem 0 1rem;
+}
+
+.ponzi-source a {
+	color: #3156aa;
+	font-weight: 700;
+}
+
+.ponzi-step-nav {
+	align-items: center;
+	border-top: 1px solid #eaecf4;
+	display: flex;
+	justify-content: space-between;
+	padding-top: 0.8rem;
+}
+
+.ponzi-step-nav a {
+	color: #3156aa;
+	font-size: 0.85rem;
+	font-weight: 700;
+	text-decoration: none;
+}
+
+.ponzi-step-nav a:hover,
+.ponzi-step-nav a:focus {
+	color: #182a52;
+	text-decoration: underline;
+}
+
+.ponzi-takeaway {
+	align-items: flex-start;
+	background: linear-gradient(120deg, #fff, #f3f6ff);
+	border-radius: 12px;
+	box-shadow: 0 0.25rem 1rem rgba(58, 59, 69, 0.08);
+	display: flex;
+	gap: 1rem;
+	margin: 1.5rem 0;
+	padding: 1.5rem;
+}
+
+.ponzi-takeaway-icon {
+	align-items: center;
+	background: #eef1ff;
+	border-radius: 12px;
+	color: #4e73df;
+	display: inline-flex;
+	flex: 0 0 44px;
+	height: 44px;
+	justify-content: center;
+}
+
+.ponzi-takeaway h2 {
+	color: #3a3b45;
+	font-size: 1.1rem;
+	font-weight: 800;
+}
+
+.ponzi-takeaway li {
+	color: #6e707e;
+	line-height: 1.6;
+}
+
+@media (max-width: 767.98px) {
+	.ponzi-page {
+		padding-top: 124px;
+	}
+
+	.ponzi-map {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.ponzi-story-grid {
+		grid-template-columns: 1fr;
+		gap: 0.75rem;
+	}
+}
+
+@media (max-width: 430px) {
+	.ponzi-page {
+		padding-top: 140px;
+	}
+
+	.ponzi-map {
+		gap: 0.5rem;
+	}
+
+	.ponzi-map a {
+		align-items: flex-start;
+		flex-direction: column;
+		gap: 0.4rem;
+		min-height: 96px;
+	}
+
+	.ponzi-takeaway {
+		flex-direction: column;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ponzi-map a {
+		transition: none;
+	}
+}

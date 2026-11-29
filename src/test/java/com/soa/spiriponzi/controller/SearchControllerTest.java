@@ -81,4 +81,18 @@ class SearchControllerTest {
         assertEquals("Offerwall", ((com.soa.spiriponzi.dto.SearchResultDto) pageResults.get(0)).getTitle());
         assertEquals("/offerwall", ((com.soa.spiriponzi.dto.SearchResultDto) pageResults.get(0)).getUrl());
     }
+
+    @Test
+    void ponziUniversityIsSearchable() {
+        when(userService.findAdsByUser(12L)).thenReturn(List.of());
+        ExtendedModelMap model = new ExtendedModelMap();
+
+        controller.search("ponzi", model);
+
+        var pageResults = (List<?>) model.get("pageResults");
+        assertEquals(1, pageResults.size());
+        var result = (com.soa.spiriponzi.dto.SearchResultDto) pageResults.get(0);
+        assertEquals("Università Ponzi", result.getTitle());
+        assertEquals("/universita-ponzi", result.getUrl());
+    }
 }

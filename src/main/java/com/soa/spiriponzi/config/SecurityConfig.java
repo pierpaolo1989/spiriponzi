@@ -72,13 +72,14 @@ public class SecurityConfig {
                 }))
                 .authorizeHttpRequests((authorize) -> authorize
                         // Pagine accessibili senza login
-                        .requestMatchers("/", "/register/**", "/activate", "/resend-activation", "/index", "/faq", "/terms", "/recover-password/**", "/reset-password/**", "/menu/**",
+                        .requestMatchers("/", "/register/**", "/activate", "/resend-activation", "/index", "/faq", "/terms", "/universita-ponzi", "/ponzi-university", "/recover-password/**", "/reset-password/**", "/menu/**",
                                 "/callbacks/theoremreach",
                                 "/callbacks/cpx",
                                 "/callbacks/offerwall",
                                 "/earnwall/postback",
                                 "/affiliate/click/**",
                                 "/auth/google/**", "/oauth2/**", "/login/oauth2/**",
+                                "/robots.txt",
                                 "/sw.js",
                                 "/manifest.webmanifest",
                                 "/offline.html",

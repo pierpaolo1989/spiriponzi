@@ -30,7 +30,8 @@ public class SearchController {
             new SearchResultDto("Academy", "Learn about cryptocurrency and blockchain.", "Page", "/academy"),
             new SearchResultDto("Games", "Play games and earn coins.", "Page", "/games"),
             new SearchResultDto("Profile", "Manage your account and wallet details.", "Page", "/profile"),
-            new SearchResultDto("FAQ", "Find answers to frequently asked questions.", "Page", "/faq")
+            new SearchResultDto("FAQ", "Find answers to frequently asked questions.", "Page", "/faq"),
+            new SearchResultDto("Università Ponzi", "Esplora dieci frodi finanziarie storiche e i segnali per riconoscerle.", "Pagina", "/universita-ponzi")
     );
 
     private final UserService userService;

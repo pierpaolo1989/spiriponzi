@@ -137,6 +137,29 @@ class AdminWithdrawalWebTest {
     }
 
     @Test
+    void ponziUniversityIsPublicIndexableAndDiscoverable() throws Exception {
+        String html = mvc.perform(get("/universita-ponzi").servletPath("/universita-ponzi"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+
+        assertTrue(html.contains("<meta name=\"robots\" content=\"index, follow\">"));
+        assertFalse(html.contains("noindex"));
+        assertTrue(html.contains("https://www.spiriponzi.cloud/universita-ponzi"));
+        assertTrue(html.contains("Dieci tappe"));
+        assertTrue(html.contains("Bernard Madoff"));
+        assertTrue(html.contains("Finiko"));
+        assertTrue(html.contains("17,5 miliardi di capitale netto"));
+        assertTrue(html.contains("100 milioni di dollari"));
+
+        String homepage = mvc.perform(get("/").servletPath(""))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertTrue(homepage.contains("href=\"/universita-ponzi\""));
+
+        assertTrue(mvc.perform(get("/ponzi-university").servletPath("/ponzi-university"))
+                .andExpect(status().is3xxRedirection())
+                .andReturn().getResponse().getRedirectedUrl().endsWith("/universita-ponzi"));
+    }
+
+    @Test
     void earnwallPostbackIsPublicAndDoesNotRequireCsrf() throws Exception {
         mvc.perform(post("/earnwall/postback").servletPath("/earnwall/postback")
                         .contentType(MediaType.APPLICATION_FORM_URLENCODED)

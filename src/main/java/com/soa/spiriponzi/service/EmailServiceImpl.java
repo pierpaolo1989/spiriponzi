@@ -61,12 +61,28 @@ public class EmailServiceImpl implements EmailService {
 	@Override
 	public void sendAdminLoginCode(String email, String verificationCode) throws MessagingException {
 		MimeMessage mimeMessage = javaMailSender.createMimeMessage();
-		MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, "UTF-8");
+		MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, "UTF-8");
 		helper.setFrom(fromAddress);
 		helper.setSubject("Spiriponzi admin sign-in verification code");
 		helper.setTo(email);
-		helper.setText("Your Spiriponzi admin verification code is " + verificationCode
-				+ ". It expires in 5 minutes. If you did not try to sign in, you can ignore this email.");
+		String textContent = "Your Spiriponzi admin verification code is:\n\n"
+				+ verificationCode
+				+ "\n\nIt expires in 5 minutes. Long-press the code to copy it. "
+				+ "If you did not try to sign in, you can ignore this email.";
+		String htmlContent = """
+				<!doctype html>
+				<html lang="en">
+				<body style="margin:0;padding:24px;font-family:Arial,sans-serif;color:#333;">
+					<p>Your Spiriponzi admin verification code is:</p>
+					<p style="margin:24px 0;text-align:center;">
+						<strong style="display:inline-block;padding:12px 20px;border:1px solid #dfe5fa;border-radius:8px;background:#f8f9fc;color:#243b73;font-family:monospace;font-size:32px;letter-spacing:0.3em;-webkit-user-select:all;user-select:all;">%s</strong>
+					</p>
+					<p>Long-press the code to copy it. It expires in 5 minutes.</p>
+					<p>If you did not try to sign in, you can ignore this email.</p>
+				</body>
+				</html>
+				""".formatted(verificationCode);
+		helper.setText(textContent, htmlContent);
 		javaMailSender.send(mimeMessage);
 	}
 
