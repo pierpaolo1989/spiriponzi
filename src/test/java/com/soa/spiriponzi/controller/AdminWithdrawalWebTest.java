@@ -575,7 +575,10 @@ class AdminWithdrawalWebTest {
                 .andExpect(status().isOk()).andReturn();
         String html = page.getResponse().getContentAsString();
         int claim = html.indexOf("id=\"gameClaimButton\"");
+        int arcadeSection = html.indexOf("id=\"arcadeHub\"");
+        int claimableSection = html.indexOf("id=\"gameHubTitle\"");
         assertTrue(claim >= 0);
+        assertTrue(arcadeSection >= 0 && arcadeSection < claimableSection);
         assertTrue(html.contains("https://acceptable.a-ads.com/2462874/?size=Adaptive"));
         assertTrue(html.contains("Market Moves"));
         assertTrue(html.contains("60 minutes to earn 50 points"));

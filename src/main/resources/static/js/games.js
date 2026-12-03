@@ -307,6 +307,24 @@
 		}
 	}
 
+	function startDefaultClassicGame() {
+		const startWhenVisible = () => {
+			if (document.hidden) {
+				return;
+			}
+			document.removeEventListener('visibilitychange', startWhenVisible);
+			startLegacyGame('bubble-bubble').catch(error => {
+				console.error('Could not start the first classic game:', error);
+				elements.legacyGameTitle.textContent = 'Could not start Bubble Bubble. Select a game to try again.';
+				elements.arcadeGamePanel.hidden = false;
+			});
+		};
+		startWhenVisible();
+		if (document.hidden) {
+			document.addEventListener('visibilitychange', startWhenVisible);
+		}
+	}
+
 	function stopLegacyGame() {
 		activeLegacyGame = null;
 		elements.legacyGameFrame.src = 'about:blank';
@@ -380,6 +398,7 @@
 		document.getElementById('gamePauseButton').addEventListener('click', () => stopMarket());
 		document.getElementById('stopArcadeGame').addEventListener('click', stopLegacyGame);
 		renderArcadeButtons();
+		startDefaultClassicGame();
 
 		document.addEventListener('visibilitychange', () => {
 			if (document.hidden) {
