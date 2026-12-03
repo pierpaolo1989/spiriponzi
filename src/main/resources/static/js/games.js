@@ -7,8 +7,27 @@
 	const STOP_URL = '/claims/game/stop';
 	const ROUND_SECONDS = 12;
 	const chartValues = [60];
+	const LEGACY_GAMES = {
+		'bubble-bubble': {
+			title: 'Bubble Bubble',
+			url: 'https://cdn.htmlgames.com/BubbleBubble/index.html?bgcolor=white'
+		},
+		'soldier-attack-3': {
+			title: 'Soldier Attack 3',
+			url: 'https://cdn.htmlgames.com/SoldierAttack3/index.html?bgcolor=white'
+		},
+		'neon-math': {
+			title: 'Neon Math',
+			url: 'https://cdn.htmlgames.com/NeonMath/index.html?bgcolor=white'
+		},
+		'galaxy-shooter': {
+			title: 'Galaxy Shooter',
+			url: 'https://cdn.htmlgames.com/GalaxyShooter/index.html?bgcolor=white'
+		}
+	};
 
 	let gameMode = null;
+	let activeLegacyGame = null;
 	let roundTimer = null;
 	let roundTimeout = null;
 	let roundSeconds = ROUND_SECONDS;
@@ -19,6 +38,7 @@
 	let roundLocked = true;
 	let requestPending = false;
 	let pendingActivity = null;
+	let gameTransitioning = false;
 
 	const elements = {};
 
@@ -65,10 +85,18 @@
 	function renderModeButtons() {
 		document.querySelectorAll('.game-mode-button').forEach(button => {
 			const isActiveMode = gameMode === button.dataset.gameMode;
-			button.disabled = Boolean(progress && progress.claimReady)
+			button.disabled = gameTransitioning || Boolean(progress && progress.claimReady)
 				|| gameMode !== null;
 			button.classList.toggle('is-active', isActiveMode);
 			button.setAttribute('aria-pressed', String(isActiveMode));
+		});
+	}
+
+	function renderArcadeButtons() {
+		document.querySelectorAll('.arcade-game-button').forEach(button => {
+			button.disabled = gameTransitioning;
+			button.classList.toggle('is-active', activeLegacyGame === button.dataset.legacyGame);
+			button.setAttribute('aria-pressed', String(activeLegacyGame === button.dataset.legacyGame));
 		});
 	}
 
@@ -185,19 +213,21 @@
 		const wasPlaying = gameMode !== null;
 		deactivateMarketUi();
 		if (!wasPlaying) {
-			return;
+			return true;
 		}
 		try {
 			if (pendingActivity) {
 				await pendingActivity;
 			}
 			await postForm(STOP_URL, {});
+			return true;
 		} catch (error) {
 			console.error('Could not stop market game activity:', error);
 			if (showError) {
 				elements.claimMessage.textContent = 'Could not pause the game on the server. Please retry.';
 				elements.claimMessage.className = 'ml-2 small text-danger';
 			}
+			return false;
 		}
 	}
 
@@ -214,34 +244,83 @@
 	}
 
 	async function startMarket(mode, button) {
-		if (progress && progress.claimReady) {
+		if (gameTransitioning || (progress && progress.claimReady)) {
 			return;
 		}
-		if (gameMode) {
-			await stopMarket();
-		}
-		gameMode = mode;
-		elements.marketGame.hidden = false;
-		elements.marketLabel.textContent = mode === 'stocks' ? 'Simulated stock market' : 'Simulated crypto market';
-		elements.marketAsset.textContent = mode === 'stocks' ? 'Market index' : 'Crypto index';
-		currentPrice = mode === 'stocks' ? 100 : 64000;
-		basePrice = currentPrice;
-		chartValues.splice(0, chartValues.length, 60);
-		updateChart();
-		document.querySelectorAll('.game-mode-button').forEach(item => {
-			item.classList.toggle('is-active', item === button);
-			item.setAttribute('aria-pressed', String(item === button));
-		});
+		gameTransitioning = true;
 		renderModeButtons();
-		elements.claimMessage.textContent = '';
-		openRound();
+		renderArcadeButtons();
+		try {
+			if (gameMode && !await stopMarket()) {
+				return;
+			}
+			if (document.hidden) {
+				return;
+			}
+			stopLegacyGame();
+			gameMode = mode;
+			elements.marketGame.hidden = false;
+			elements.marketLabel.textContent = mode === 'stocks' ? 'Simulated stock market' : 'Simulated crypto market';
+			elements.marketAsset.textContent = mode === 'stocks' ? 'Market index' : 'Crypto index';
+			currentPrice = mode === 'stocks' ? 100 : 64000;
+			basePrice = currentPrice;
+			chartValues.splice(0, chartValues.length, 60);
+			updateChart();
+			document.querySelectorAll('.game-mode-button').forEach(item => {
+				item.classList.toggle('is-active', item === button);
+				item.setAttribute('aria-pressed', String(item === button));
+			});
+			elements.claimMessage.textContent = '';
+			openRound();
+		} finally {
+			gameTransitioning = false;
+			renderModeButtons();
+			renderArcadeButtons();
+		}
+	}
+
+	async function startLegacyGame(gameId) {
+		const game = LEGACY_GAMES[gameId];
+		if (gameTransitioning || !game || activeLegacyGame === gameId) {
+			return;
+		}
+		gameTransitioning = true;
+		renderModeButtons();
+		renderArcadeButtons();
+		try {
+			if (gameMode && !await stopMarket()) {
+				return;
+			}
+			if (document.hidden) {
+				return;
+			}
+			stopLegacyGame();
+			activeLegacyGame = gameId;
+			elements.legacyGameTitle.textContent = game.title;
+			elements.legacyGameFrame.title = game.title;
+			elements.legacyGameFrame.src = game.url;
+			elements.arcadeGamePanel.hidden = false;
+		} finally {
+			gameTransitioning = false;
+			renderModeButtons();
+			renderArcadeButtons();
+		}
+	}
+
+	function stopLegacyGame() {
+		activeLegacyGame = null;
+		elements.legacyGameFrame.src = 'about:blank';
+		elements.arcadeGamePanel.hidden = true;
+		renderArcadeButtons();
 	}
 
 	async function claimReward() {
 		elements.claimButton.disabled = true;
 		elements.claimMessage.textContent = '';
 		try {
-			await stopMarket(false);
+			if (!await stopMarket(false)) {
+				throw new Error('Could not stop market gameplay before claiming.');
+			}
 			const response = await fetch(CLAIM_URL, {
 				method: 'POST',
 				headers: csrfHeaders()
@@ -284,22 +363,32 @@
 		elements.chartLine = document.getElementById('marketChartLine');
 		elements.roundCountdown = document.getElementById('roundCountdown');
 		elements.roundPrompt = document.getElementById('roundPrompt');
+		elements.arcadeGamePanel = document.getElementById('arcadeGamePanel');
+		elements.legacyGameFrame = document.getElementById('legacyGameFrame');
+		elements.legacyGameTitle = document.getElementById('arcadeGameTitle');
 
 		document.querySelectorAll('.game-mode-button').forEach(button => {
 			button.addEventListener('click', () => startMarket(button.dataset.gameMode, button));
+		});
+		document.querySelectorAll('.arcade-game-button').forEach(button => {
+			button.addEventListener('click', () => startLegacyGame(button.dataset.legacyGame));
 		});
 		document.querySelectorAll('.market-prediction').forEach(button => {
 			button.addEventListener('click', () => finishRound(button.dataset.direction));
 		});
 		elements.claimButton.addEventListener('click', claimReward);
 		document.getElementById('gamePauseButton').addEventListener('click', () => stopMarket());
+		document.getElementById('stopArcadeGame').addEventListener('click', stopLegacyGame);
+		renderArcadeButtons();
 
 		document.addEventListener('visibilitychange', () => {
 			if (document.hidden) {
 				stopMarket();
+				stopLegacyGame();
 			}
 		});
 		window.addEventListener('pagehide', () => {
+			stopLegacyGame();
 			if (gameMode) {
 				const stop = () => fetch(STOP_URL, {
 					method: 'POST',

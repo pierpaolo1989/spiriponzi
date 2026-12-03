@@ -140,6 +140,36 @@
 						</div>
 					</section>
 
+					<section class="arcade-hub card shadow mb-4" aria-labelledby="arcadeHubTitle">
+						<div class="card-body">
+							<h2 class="h4 font-weight-bold text-primary" id="arcadeHubTitle">Arcade classics</h2>
+							<p class="text-muted">
+								Choose one classic game at a time. These external games are for fun and do not add
+								progress to the 50-point reward.
+							</p>
+							<div class="arcade-game-picker" role="group" aria-label="Choose one classic game">
+								<button type="button" class="btn btn-outline-primary arcade-game-button"
+									data-legacy-game="bubble-bubble" aria-pressed="false">Bubble Bubble</button>
+								<button type="button" class="btn btn-outline-primary arcade-game-button"
+									data-legacy-game="soldier-attack-3" aria-pressed="false">Soldier Attack 3</button>
+								<button type="button" class="btn btn-outline-primary arcade-game-button"
+									data-legacy-game="neon-math" aria-pressed="false">Neon Math</button>
+								<button type="button" class="btn btn-outline-primary arcade-game-button"
+									data-legacy-game="galaxy-shooter" aria-pressed="false">Galaxy Shooter</button>
+							</div>
+							<div class="arcade-game-panel mt-4" id="arcadeGamePanel" hidden>
+								<div class="d-flex justify-content-between align-items-center mb-2">
+									<h3 class="h5 mb-0" id="arcadeGameTitle"></h3>
+									<button type="button" class="btn btn-sm btn-outline-secondary" id="stopArcadeGame">
+										Stop game
+									</button>
+								</div>
+								<iframe id="legacyGameFrame" title="Selected classic game"
+									loading="lazy" allowfullscreen></iframe>
+							</div>
+						</div>
+					</section>
+
 					<div id="frame" class="text-center my-4">
 						<iframe title="Advertisement" data-aa="2462874" loading="lazy"
 							src="https://acceptable.a-ads.com/2462874/?size=Adaptive"></iframe>

@@ -584,10 +584,14 @@ class AdminWithdrawalWebTest {
         assertTrue(html.contains("id=\"gamePauseButton\""));
         assertTrue(html.contains("id=\"gameProgressBar\""));
         assertTrue(html.contains("id=\"marketGame\""));
-        assertFalse(html.contains("BubbleBubble/index.html"));
-        assertFalse(html.contains("SoldierAttack3/index.html"));
-        assertFalse(html.contains("NeonMath/index.html"));
-        assertFalse(html.contains("GalaxyShooter/index.html"));
+        assertTrue(html.contains("data-legacy-game=\"bubble-bubble\""));
+        assertTrue(html.contains("data-legacy-game=\"soldier-attack-3\""));
+        assertTrue(html.contains("data-legacy-game=\"neon-math\""));
+        assertTrue(html.contains("data-legacy-game=\"galaxy-shooter\""));
+        assertTrue(html.contains("id=\"legacyGameFrame\""));
+        assertTrue(html.contains("id=\"stopArcadeGame\""));
+        assertTrue(html.contains("50-point reward"));
+        assertFalse(html.contains("src=\"https://cdn.htmlgames.com"));
         assertFalse(html.contains("gameClaimModal"));
         assertTrue(html.contains("name=\"_csrf\""));
         assertTrue(html.contains("name=\"_csrf_header\""));
