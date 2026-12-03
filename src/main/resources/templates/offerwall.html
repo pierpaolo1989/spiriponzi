@@ -29,6 +29,97 @@
 			min-height: 620px;
 		}
 	}
+
+	.earnwall-reward-toast {
+		align-items: center;
+		background: linear-gradient(120deg, #f3f6ff, #e9fff7);
+		border: 1px solid #d9f2e7;
+		border-radius: 12px;
+		box-shadow: 0 6px 18px rgba(28, 200, 138, .18);
+		display: flex;
+		gap: 12px;
+		max-width: min(460px, calc(100vw - 2rem));
+		padding: 14px 16px;
+		position: fixed;
+		right: 1rem;
+		top: calc(1rem + env(safe-area-inset-top));
+		transform: translateY(-8px);
+		transition: opacity .2s ease, transform .2s ease, visibility .2s ease;
+		visibility: hidden;
+		z-index: 1080;
+		opacity: 0;
+	}
+
+	.earnwall-reward-toast.is-visible {
+		opacity: 1;
+		transform: translateY(0);
+		visibility: visible;
+	}
+
+	.earnwall-reward-icon {
+		align-items: center;
+		background: #e6f7ef;
+		border-radius: 50%;
+		color: #16875d;
+		display: inline-flex;
+		flex: 0 0 42px;
+		height: 42px;
+		justify-content: center;
+		width: 42px;
+	}
+
+	.earnwall-reward-copy {
+		color: #858796;
+		flex: 1;
+		font-size: 12px;
+	}
+
+	.earnwall-reward-copy strong {
+		color: #3a3b45;
+		display: block;
+		font-size: 14px;
+	}
+
+	.earnwall-reward-amount {
+		background: #e6f7ef;
+		border-radius: 99px;
+		color: #16875d;
+		font-size: 17px;
+		font-weight: 800;
+		padding: 7px 11px;
+		white-space: nowrap;
+	}
+
+	.earnwall-reward-amount small {
+		font-size: 10px;
+		font-weight: 700;
+	}
+
+	.earnwall-reward-toast-close {
+		background: transparent;
+		border: 0;
+		color: #858796;
+		cursor: pointer;
+		font-size: 1.25rem;
+		line-height: 1;
+		padding: 0 .25rem;
+	}
+
+	html[data-theme="dark"] .earnwall-reward-toast {
+		background: linear-gradient(120deg, #1f2937, #12352c);
+		border-color: #285c49;
+	}
+
+	html[data-theme="dark"] .earnwall-reward-copy strong,
+	html[data-theme="dark"] .earnwall-reward-toast-close {
+		color: #e5e7eb;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.earnwall-reward-toast {
+			transition: none;
+		}
+	}
 </style>
 </head>
 <body id="page-top">
@@ -102,11 +193,98 @@
 	<a class="scroll-to-top rounded" href="#page-top" aria-label="Scroll to top">
 		<i class="fas fa-angle-up" aria-hidden="true"></i>
 	</a>
+	<div id="earnwallRewardToast" class="earnwall-reward-toast" role="status"
+		aria-live="polite" aria-atomic="true" aria-hidden="true">
+		<span class="earnwall-reward-icon" aria-hidden="true"><i class="fas fa-coins"></i></span>
+		<span class="earnwall-reward-copy">
+			<strong id="earnwallRewardTitle">Points balance updated</strong>
+			<span id="earnwallRewardMessage">Your balance has changed.</span>
+		</span>
+		<span class="earnwall-reward-amount"><span id="earnwallRewardAmount">+0</span> <small>points</small></span>
+		<button class="earnwall-reward-toast-close" type="button" aria-label="Dismiss notification">&times;</button>
+	</div>
 	<script th:src="@{/vendor/jquery/jquery.min.js}"></script>
 	<script th:src="@{/vendor/bootstrap/js/bootstrap.bundle.min.js}"></script>
 	<script th:src="@{/vendor/jquery-easing/jquery.easing.min.js}"></script>
 	<script th:src="@{/js/sb-admin-2.min.js}"></script>
 	<script th:if="${earnwallEnabled}" defer
 		src="https://earnwall.net/assets/js/earnwall-widget.js?v=3"></script>
+	<script th:if="${earnwallEnabled}">
+		(() => {
+			const toast = document.getElementById('earnwallRewardToast');
+			const annualPointsElement = document.getElementById('annualPoints');
+			const toastAmount = document.getElementById('earnwallRewardAmount');
+			const toastTitle = document.getElementById('earnwallRewardTitle');
+			const toastMessage = document.getElementById('earnwallRewardMessage');
+			const dismissButton = toast.querySelector('.earnwall-reward-toast-close');
+			const pointsFormat = new Intl.NumberFormat();
+			let previousAnnualPoints = Number(annualPointsElement.textContent.trim());
+			let pollTimer;
+			let toastTimer;
+
+			function hideToast() {
+				window.clearTimeout(toastTimer);
+				toast.classList.remove('is-visible');
+				toast.setAttribute('aria-hidden', 'true');
+			}
+
+			function showBalanceUpdate(change) {
+				toastAmount.textContent = `${change > 0 ? '+' : '-'}${pointsFormat.format(Math.abs(change))}`;
+				toastTitle.textContent = change > 0 ? 'Reward credited' : 'Points balance updated';
+				toastMessage.textContent = change > 0
+					? 'New points have been added to your balance.'
+					: 'Your points balance has decreased.';
+				toast.setAttribute('aria-hidden', 'false');
+				toast.classList.add('is-visible');
+				window.clearTimeout(toastTimer);
+				toastTimer = window.setTimeout(hideToast, 7000);
+			}
+
+			async function refreshPoints() {
+				try {
+					const response = await fetch('/users/stats', {
+						method: 'GET',
+						headers: {
+							'Accept': 'application/json',
+							'Content-Type': 'application/json'
+						},
+						cache: 'no-store'
+					});
+					if (!response.ok) {
+						throw new Error(`Could not refresh points: ${response.status}`);
+					}
+
+					const stats = await response.json();
+					const annualPoints = Number(stats.annualPoints);
+					const monthlyPoints = Number(stats.monthlyPoints);
+					if (!Number.isFinite(annualPoints) || !Number.isFinite(monthlyPoints)) {
+						throw new Error('The points response contained invalid values.');
+					}
+
+					document.getElementById('annualPoints').textContent = String(annualPoints);
+					document.getElementById('monthlyPoints').textContent = String(monthlyPoints);
+					document.getElementById('numberOfClaims').textContent = String(stats.numberOfClaims);
+					document.getElementById('withdrawals').textContent = String(stats.withdrawals);
+
+					const change = annualPoints - previousAnnualPoints;
+					if (change !== 0) {
+						showBalanceUpdate(change);
+					}
+					previousAnnualPoints = annualPoints;
+				} catch (error) {
+					console.error('Unable to refresh the EarnWall points balance:', error);
+				} finally {
+					pollTimer = window.setTimeout(refreshPoints, 5000);
+				}
+			}
+
+			dismissButton.addEventListener('click', hideToast);
+			pollTimer = window.setTimeout(refreshPoints, 5000);
+			window.addEventListener('pagehide', () => {
+				window.clearTimeout(pollTimer);
+				hideToast();
+			}, { once: true });
+		})();
+	</script>
 </body>
 </html>
