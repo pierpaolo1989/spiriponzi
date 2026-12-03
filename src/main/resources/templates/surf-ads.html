@@ -126,6 +126,15 @@
 		    pointer-events: auto;
 		}
 
+		.ad-card.surf-locked {
+			opacity: 0.5;
+			pointer-events: none;
+		}
+
+		.ad-card.surf-locked .report-abuse {
+			pointer-events: auto;
+		}
+
 		.received-message {
     height: 20px;
     color: green;
@@ -215,6 +224,7 @@
 								<div>
 									<h6 class="m-0 font-weight-bold text-primary">Ads - <span class="text-xs">Repeteable daily</span></h6>
 									<small class="text-muted">Ads with higher remaining budgets appear first; increasing your remaining budget can improve visibility.</small>
+									<p id="activeAdStatus" class="small text-info mb-0" role="status" aria-live="polite"></p>
 								</div>
 							</div>
 							<!-- Card Body -->
@@ -327,6 +337,7 @@
 	<script src='https://www.google.com/recaptcha/api.js'></script>
 	<script>
 	    let adIdToReport = null;
+		let activeAdInProgress = false;
 
 	    function showReportAbuseModal(button) {
 	        adIdToReport = button.getAttribute("data-ad-id");
@@ -376,13 +387,32 @@
         }
 
 		function openAd(element) {
+			if (activeAdInProgress || element.classList.contains("disabled")) {
+				return;
+			}
+
         let adId = element.getAttribute("data-id");
         let adUrl = element.getAttribute("data-url");
         let adTimer = parseInt(element.getAttribute("data-timer"), 10);
         let index = [...document.querySelectorAll(".ad-card")].indexOf(element);
 
         if (adUrl) {
-            let adWindow = window.open(adUrl, "_blank");
+            const adWindow = window.open(adUrl, "_blank");
+			const status = document.getElementById("activeAdStatus");
+			if (!adWindow) {
+				if (status) {
+					status.textContent = "The ad could not be opened. Allow pop-ups and try again.";
+				}
+				return;
+			}
+
+			activeAdInProgress = true;
+			const lockedAdCards = [...document.querySelectorAll(".ad-card:not(.disabled)")];
+			lockedAdCards.forEach(card => card.classList.add("surf-locked"));
+			if (status) {
+				status.textContent = "An ad is in progress. Wait for its reward before opening another.";
+			}
+
             let countdown = document.getElementById('countdown-' + index);
             let countdownValue = countdown ? countdown.querySelector('.countdown-value') : null;
             const deadline = Date.now() + Math.max(0, adTimer) * 1000;
@@ -409,6 +439,9 @@
                     if (!response.ok) {
                         throw new Error(`Reward request failed: ${response.status}`);
                     }
+					if (status) {
+						status.textContent = "Reward credited. You can open another ad.";
+					}
 
                     element.classList.add("disabled");
 
@@ -434,10 +467,16 @@
                     }
                 } catch (error) {
                     console.error("Could not credit ad reward:", error);
+					if (status) {
+						status.textContent = "The reward could not be credited. Reload the page and try again.";
+					}
                 } finally {
-                    if (adWindow) {
-                        adWindow.close();
-                    }
+					try {
+						adWindow.close();
+					} finally {
+						lockedAdCards.forEach(card => card.classList.remove("surf-locked"));
+						activeAdInProgress = false;
+					}
                 }
             };
 
