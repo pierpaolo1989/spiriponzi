@@ -32,7 +32,10 @@ public class EarnwallPostbackController {
         return processPostback(userId, transactionId, reward, status, debug, signature);
     }
 
-    @PostMapping(consumes = MediaType.APPLICATION_FORM_URLENCODED_VALUE)
+    @PostMapping(consumes = {
+            MediaType.APPLICATION_FORM_URLENCODED_VALUE,
+            MediaType.MULTIPART_FORM_DATA_VALUE
+    })
     public ResponseEntity<String> postback(
             @RequestParam(name = "subId", required = false) String userId,
             @RequestParam(name = "transId", required = false) String transactionId,
