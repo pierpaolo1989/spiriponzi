@@ -1,0 +1,105 @@
+.game-hub {
+	border-radius: 0.75rem;
+}
+
+.game-progress {
+	min-width: min(100%, 260px);
+}
+
+.game-mode-picker,
+.market-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+}
+
+.game-mode-button {
+	min-height: 46px;
+}
+
+.game-mode-button.is-active {
+	background-color: #4e73df;
+	color: #fff;
+}
+
+.market-game {
+	border: 1px solid #d1d5db;
+	border-radius: 0.75rem;
+	padding: 1.25rem;
+}
+
+.market-game-heading {
+	align-items: center;
+	display: flex;
+	justify-content: space-between;
+	gap: 1rem;
+}
+
+.market-timer strong {
+	font-variant-numeric: tabular-nums;
+	font-size: 1.25rem;
+}
+
+.market-chart {
+	background: linear-gradient(180deg, rgba(78, 115, 223, 0.12), transparent);
+	border-radius: 0.5rem;
+	height: 120px;
+	overflow: hidden;
+}
+
+.market-chart svg {
+	height: 100%;
+	width: 100%;
+}
+
+.market-chart polyline {
+	fill: none;
+	stroke: #4e73df;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+	stroke-width: 4;
+	vector-effect: non-scaling-stroke;
+}
+
+.market-prediction {
+	min-height: 46px;
+	min-width: 150px;
+}
+
+.game-claim-row {
+	border-top: 1px solid #e3e6f0;
+	padding-top: 1rem;
+}
+
+#frame iframe {
+	border: 0;
+	height: 100px;
+	max-width: 100%;
+	width: 70%;
+}
+
+html[data-theme="dark"] .market-game {
+	border-color: #4b5563;
+}
+
+html[data-theme="dark"] .game-claim-row {
+	border-color: #374151;
+}
+
+@media (max-width: 575.98px) {
+	.market-game {
+		padding: 1rem;
+	}
+
+	.market-actions {
+		flex-direction: column;
+	}
+
+	.market-prediction {
+		width: 100%;
+	}
+
+	#frame iframe {
+		width: 100%;
+	}
+}

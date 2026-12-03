@@ -53,6 +53,7 @@ class GameClaimConcurrencyIntegrationTest {
         String email = "game-concurrent@example.com";
         new TransactionTemplate(transactions).executeWithoutResult(status -> {
             UserStats balance = stats.saveAndFlush(UserStats.builder()
+                    .gamePlaySeconds(3600)
                     .lastGameClaimAt(LocalDateTime.now().minusHours(3)).build());
             users.saveAndFlush(User.builder().email(email).password("unused").userStats(balance).build());
         });
@@ -78,7 +79,7 @@ class GameClaimConcurrencyIntegrationTest {
     }
 
     @Test
-    void concurrentFirstVisitsShareOneCooldown() throws Exception {
+    void concurrentProgressReadsDoNotStartCooldownOrCreateStats() throws Exception {
         String email = "game-first-visit@example.com";
         long previousStatsCount = stats.count();
         new TransactionTemplate(transactions).executeWithoutResult(status ->
@@ -91,12 +92,12 @@ class GameClaimConcurrencyIntegrationTest {
                     executor.submit(() -> statusAfterBarrier(email, barrier)),
                     executor.submit(() -> statusAfterBarrier(email, barrier)));
             for (Future<Long> result : results) {
-                long remaining = result.get(20, TimeUnit.SECONDS);
-                org.junit.jupiter.api.Assertions.assertTrue(remaining >= 3590 && remaining <= 3600);
+                assertEquals(0, result.get(20, TimeUnit.SECONDS));
             }
-            assertEquals(previousStatsCount + 1, stats.count());
-            assertNotNull(stats.findByUserEmail(email).orElseThrow().getLastGameClaimAt());
+            assertEquals(previousStatsCount, stats.count());
+            org.junit.jupiter.api.Assertions.assertTrue(stats.findByUserEmail(email).isEmpty());
             assertThrows(ResponseStatusException.class, () -> service.startGameClaim(email));
+            assertNotNull(stats.findByUserEmail(email).orElseThrow());
             assertEquals(0, claims.findTop10ByUserEmailOrderByDateRequestDesc(email).size());
         } finally {
             executor.shutdownNow();
@@ -104,7 +105,7 @@ class GameClaimConcurrencyIntegrationTest {
     }
 
     @Test
-    void directFirstClaimPersistsCooldownDespiteRejection() {
+    void directFirstClaimDoesNotStartCooldownWithoutActivePlay() {
         String email = "game-first-claim@example.com";
         new TransactionTemplate(transactions).executeWithoutResult(status -> {
             UserStats balance = stats.saveAndFlush(new UserStats());
@@ -112,7 +113,7 @@ class GameClaimConcurrencyIntegrationTest {
         });
 
         assertThrows(ResponseStatusException.class, () -> service.startGameClaim(email));
-        assertNotNull(stats.findByUserEmail(email).orElseThrow().getLastGameClaimAt());
+        org.junit.jupiter.api.Assertions.assertNull(stats.findByUserEmail(email).orElseThrow().getLastGameClaimAt());
         assertThrows(ResponseStatusException.class, () -> service.startGameClaim(email));
         assertEquals(0, claims.findTop10ByUserEmailOrderByDateRequestDesc(email).size());
     }
@@ -130,6 +131,6 @@ class GameClaimConcurrencyIntegrationTest {
 
     private long statusAfterBarrier(String email, CyclicBarrier barrier) throws Exception {
         barrier.await(10, TimeUnit.SECONDS);
-        return service.getGameClaimCooldownSeconds(email);
+        return service.getGameClaimProgress(email).activeSeconds();
     }
 }

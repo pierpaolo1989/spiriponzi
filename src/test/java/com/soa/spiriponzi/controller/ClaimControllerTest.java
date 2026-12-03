@@ -1,6 +1,7 @@
 package com.soa.spiriponzi.controller;
 
 import com.soa.spiriponzi.dto.ClaimDto;
+import com.soa.spiriponzi.dto.GameClaimProgressDto;
 import com.soa.spiriponzi.dto.UserStatsDto;
 import com.soa.spiriponzi.exception.ClaimException;
 import com.soa.spiriponzi.exception.ReCaptchaInvalidException;
@@ -107,12 +108,31 @@ class ClaimControllerTest {
     }
 
     @Test
-    void getGameClaimCooldownReturnsServiceValue() {
-        when(claimService.getGameClaimCooldownSeconds(ControllerTestSupport.EMAIL)).thenReturn(32L);
+    void getGameClaimProgressReturnsServiceValue() {
+        GameClaimProgressDto progress = new GameClaimProgressDto(32, 3600, 3568, false);
+        when(claimService.getGameClaimProgress(ControllerTestSupport.EMAIL)).thenReturn(progress);
 
-        assertEquals(32, controller.getGameClaimCooldownSeconds());
+        assertEquals(progress, controller.getGameClaimProgress());
 
-        verify(claimService).getGameClaimCooldownSeconds(ControllerTestSupport.EMAIL);
+        verify(claimService).getGameClaimProgress(ControllerTestSupport.EMAIL);
+    }
+
+    @Test
+    void recordGameActivityUsesAuthenticatedUserAndSubmittedMove() {
+        GameClaimProgressDto progress = new GameClaimProgressDto(15, 3600, 3585, false);
+        when(claimService.recordGameActivity(ControllerTestSupport.EMAIL, "crypto", "down"))
+                .thenReturn(progress);
+
+        assertEquals(progress, controller.recordGameActivity("crypto", "down"));
+
+        verify(claimService).recordGameActivity(ControllerTestSupport.EMAIL, "crypto", "down");
+    }
+
+    @Test
+    void stopGameActivityUsesAuthenticatedUser() {
+        controller.stopGameActivity();
+
+        verify(claimService).stopGameActivity(ControllerTestSupport.EMAIL);
     }
 
     @Test

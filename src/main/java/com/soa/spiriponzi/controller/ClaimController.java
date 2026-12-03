@@ -13,10 +13,13 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.soa.spiriponzi.dto.ClaimDto;
 import com.soa.spiriponzi.dto.DailyClaimPointDto;
+import com.soa.spiriponzi.dto.GameClaimProgressDto;
 import com.soa.spiriponzi.dto.UserStatsDto;
 import com.soa.spiriponzi.service.CaptchaService;
 import com.soa.spiriponzi.service.ClaimService;
@@ -58,9 +61,25 @@ public class ClaimController {
     }
 
     @GetMapping("/game/status")
-    public long getGameClaimCooldownSeconds() {
+    public GameClaimProgressDto getGameClaimProgress() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        return claimService.getGameClaimCooldownSeconds(authentication.getName());
+        return claimService.getGameClaimProgress(authentication.getName());
+    }
+
+    @PostMapping("/game/activity")
+    public GameClaimProgressDto recordGameActivity(
+            @RequestParam String gameMode,
+            @RequestParam String direction) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return claimService.recordGameActivity(
+                authentication.getName(), gameMode, direction);
+    }
+
+    @PostMapping("/game/stop")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void stopGameActivity() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        claimService.stopGameActivity(authentication.getName());
     }
 
     @PostMapping("/game")

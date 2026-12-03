@@ -1,6 +1,7 @@
 package com.soa.spiriponzi.controller;
 
 import com.soa.spiriponzi.config.SecurityConfig;
+import com.soa.spiriponzi.dto.GameClaimProgressDto;
 import com.soa.spiriponzi.dto.UserStatsDto;
 import com.soa.spiriponzi.service.CaptchaService;
 import com.soa.spiriponzi.service.ClaimService;
@@ -50,5 +51,37 @@ class GameClaimWebTest {
         mvc.perform(request).andExpect(status().isOk());
         mvc.perform(request).andExpect(status().isTooManyRequests());
         verify(claimService, never()).startGameClaim("other");
+    }
+
+    @Test
+    void activityRequiresAuthenticationAndCsrfAndUsesAuthenticatedAccount() throws Exception {
+        when(claimService.recordGameActivity("player", "stocks", "up"))
+                .thenReturn(new GameClaimProgressDto(12, 3600, 3588, false));
+
+        mvc.perform(post("/claims/game/activity").servletPath("/claims/game/activity")
+                        .with(user("player").roles("USER")).param("gameMode", "stocks").param("direction", "up"))
+                .andExpect(status().isForbidden());
+
+        mvc.perform(post("/claims/game/activity").servletPath("/claims/game/activity")
+                        .with(user("player").roles("USER")).with(csrf().asHeader())
+                        .param("gameMode", "stocks").param("direction", "up"))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
+                        .jsonPath("$.activeSeconds").value(12));
+
+        verify(claimService).recordGameActivity("player", "stocks", "up");
+    }
+
+    @Test
+    void stopActivityRequiresCsrfAndStopsOnlyAuthenticatedUser() throws Exception {
+        mvc.perform(post("/claims/game/stop").servletPath("/claims/game/stop")
+                        .with(user("player").roles("USER")))
+                .andExpect(status().isForbidden());
+
+        mvc.perform(post("/claims/game/stop").servletPath("/claims/game/stop")
+                        .with(user("player").roles("USER")).with(csrf().asHeader()))
+                .andExpect(status().isNoContent());
+
+        verify(claimService).stopGameActivity("player");
     }
 }

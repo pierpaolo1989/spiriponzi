@@ -39,6 +39,12 @@ public class UserStats {
     private LocalDateTime lastRequest;
     @Column
     private LocalDateTime lastGameClaimAt;
+    @Column
+    private Integer gamePlaySeconds;
+    @Column
+    private LocalDateTime lastGameActivityAt;
+    @Column
+    private String activeGameMode;
     @OneToOne(mappedBy = "userStats")
     private User user;
 

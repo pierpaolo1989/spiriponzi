@@ -568,30 +568,31 @@ class AdminWithdrawalWebTest {
     }
 
     @Test
-    void gamesPageRendersAadsInsideClaimModalWithoutAffectingGameFrames() throws Exception {
+    void gamesPageRendersOneInteractiveMarketGameAndActivePlayReward() throws Exception {
         User user = User.builder().email("test").userStats(UserStats.builder().build()).build();
         when(userService.findByEmail("test")).thenReturn(user);
         MvcResult page = mvc.perform(get("/games").servletPath("/games").session(session("ROLE_USER")))
                 .andExpect(status().isOk()).andReturn();
         String html = page.getResponse().getContentAsString();
-        int modal = html.indexOf("id=\"gameClaimModal\"");
-        int advertisement = html.indexOf("data-aa=\"2462874\"", modal);
         int claim = html.indexOf("id=\"gameClaimButton\"");
-        assertTrue(modal >= 0 && advertisement > modal && claim > advertisement);
+        assertTrue(claim >= 0);
         assertTrue(html.contains("https://acceptable.a-ads.com/2462874/?size=Adaptive"));
-        int firstGame = html.indexOf("BubbleBubble/index.html");
-        int firstRowEnd = html.indexOf("SoldierAttack3/index.html");
-        int betweenRows = html.indexOf("id=\"frame\"");
-        int secondRowStart = html.indexOf("NeonMath/index.html");
-        assertTrue(firstGame >= 0 && firstGame < firstRowEnd && firstRowEnd < betweenRows
-                && betweenRows < secondRowStart);
-        assertTrue(html.contains(".game-embed iframe"));
-        assertTrue(html.contains("every hour you can claim 50 coins"));
-        assertTrue(html.contains("Claim 50 coins"));
+        assertTrue(html.contains("Market Moves"));
+        assertTrue(html.contains("60 minutes to earn 50 points"));
+        assertTrue(html.contains("data-game-mode=\"stocks\""));
+        assertTrue(html.contains("data-game-mode=\"crypto\""));
+        assertTrue(html.contains("id=\"gamePauseButton\""));
+        assertTrue(html.contains("id=\"gameProgressBar\""));
+        assertTrue(html.contains("id=\"marketGame\""));
+        assertFalse(html.contains("BubbleBubble/index.html"));
+        assertFalse(html.contains("SoldierAttack3/index.html"));
+        assertFalse(html.contains("NeonMath/index.html"));
+        assertFalse(html.contains("GalaxyShooter/index.html"));
+        assertFalse(html.contains("gameClaimModal"));
         assertTrue(html.contains("name=\"_csrf\""));
         assertTrue(html.contains("name=\"_csrf_header\""));
-        assertTrue(html.contains("z-index: 1040;"));
-        assertTrue(html.split("class=\"game-embed\"", -1).length == 5);
+        assertTrue(html.contains("/js/games.js"));
+        assertTrue(html.contains("/css/games.css"));
         assertTrue(html.contains("data-ad-slot=\"2465731755\""));
         assertTrue(html.contains("adsbygoogle.js?client=ca-pub-3177939731250769"));
     }

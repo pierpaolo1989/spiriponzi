@@ -19,6 +19,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -47,18 +48,17 @@ class ClaimServiceImplTest {
     }
 
     @Test
-    void gameClaimCooldownStartsAtOneHourWhenFirstVisited() {
-        User user = User.builder().id(1L).email("player@example.com").build();
-        when(userStatsRepository.findWithLockByUserEmail(user.getEmail())).thenReturn(Optional.empty());
-        when(userRepository.findByEmail(user.getEmail())).thenReturn(user);
-        when(userRepository.findWithLockById(user.getId())).thenReturn(Optional.of(user));
+    void gameClaimProgressStartsAtZeroWithoutCreatingStats() {
+        String email = "player@example.com";
+        when(userStatsRepository.findByUserEmail(email)).thenReturn(Optional.empty());
 
-        long remaining = claimService.getGameClaimCooldownSeconds(user.getEmail());
+        var progress = claimService.getGameClaimProgress(email);
 
-        assertEquals(3600, remaining);
-        assertNotNull(user.getUserStats().getLastGameClaimAt());
-        verify(userStatsRepository).save(user.getUserStats());
-        verify(userRepository).save(user);
+        assertEquals(0, progress.activeSeconds());
+        assertEquals(3600, progress.remainingSeconds());
+        assertEquals(false, progress.claimReady());
+        verify(userStatsRepository, never()).save(any(UserStats.class));
+        verify(userRepository, never()).save(any(User.class));
     }
 
     @Test
@@ -155,7 +155,7 @@ class ClaimServiceImplTest {
     }
 
     @Test
-    void gameClaimAwardsFiftyCoinsAndUpdatesStatsAfterCooldown() {
+    void gameClaimAwardsFiftyPointsAfterActivePlayAndResetsProgress() {
         String email = "player@example.com";
         LocalDateTime now = LocalDateTime.now();
         User user = User.builder().id(1L).email(email).build();
@@ -165,6 +165,7 @@ class ClaimServiceImplTest {
                 .numberOfClaims(4)
                 .withdrawals(1)
                 .lastRequest(now.minusMinutes(2))
+                .gamePlaySeconds(3600)
                 .lastGameClaimAt(now.minusHours(1))
                 .build();
         when(userStatsRepository.findWithLockByUserEmail(email)).thenReturn(Optional.of(stats));
@@ -179,7 +180,8 @@ class ClaimServiceImplTest {
         assertEquals(5, result.getNumberOfClaims());
         assertEquals(1, result.getWithdrawals());
         assertEquals(50, captureSavedClaim().getAmount());
-        assertEquals(3600, claimService.getGameClaimCooldownSeconds(email));
+        assertEquals(0, stats.getGamePlaySeconds());
+        assertNull(stats.getLastGameActivityAt());
         assertThrows(ResponseStatusException.class, () -> claimService.startGameClaim(email));
         verify(userStatsRepository).save(stats);
     }
@@ -193,6 +195,7 @@ class ClaimServiceImplTest {
                 .monthlyPoints(25)
                 .numberOfClaims(4)
                 .lastRequest(LocalDateTime.now().minusMonths(2))
+                .gamePlaySeconds(3600)
                 .lastGameClaimAt(LocalDateTime.now().minusMonths(2))
                 .build();
         when(userStatsRepository.findWithLockByUserEmail(email)).thenReturn(Optional.of(stats));
@@ -205,9 +208,9 @@ class ClaimServiceImplTest {
     }
 
     @Test
-    void gameClaimIsRejectedJustBeforeOneHourHasPassed() {
+    void gameClaimIsRejectedUntilSixtyMinutesOfActivePlay() {
         String email = "player@example.com";
-        UserStats stats = UserStats.builder().lastGameClaimAt(LocalDateTime.now().minusHours(1).plusMinutes(1)).build();
+        UserStats stats = UserStats.builder().gamePlaySeconds(3599).build();
         when(userStatsRepository.findWithLockByUserEmail(email)).thenReturn(Optional.of(stats));
 
         ResponseStatusException exception = assertThrows(
@@ -221,7 +224,7 @@ class ClaimServiceImplTest {
     }
 
     @Test
-    void gameClaimWithoutPriorStatusStartsCooldownAndRejectsClaim() {
+    void gameClaimWithoutActivePlayIsRejectedWithoutStartingCooldown() {
         String email = "player@example.com";
         UserStats stats = UserStats.builder().build();
         when(userStatsRepository.findWithLockByUserEmail(email)).thenReturn(Optional.of(stats));
@@ -230,22 +233,76 @@ class ClaimServiceImplTest {
                 () -> claimService.startGameClaim(email));
 
         assertEquals(429, exception.getStatusCode().value());
-        assertNotNull(stats.getLastGameClaimAt());
-        verify(userStatsRepository).save(stats);
+        assertNull(stats.getLastGameClaimAt());
+        verify(userStatsRepository, never()).save(stats);
         verify(claimRepository, never()).save(any(Claim.class));
     }
 
     @Test
-    void gameClaimRechecksStatsAfterLockingUser() {
+    void gameActivityCountsOnlyValidSpacedActionsForTheActiveMode() {
         String email = "player@example.com";
-        User user = User.builder().id(1L).email(email).build();
-        UserStats stats = UserStats.builder().lastGameClaimAt(LocalDateTime.now()).build();
-        when(userStatsRepository.findWithLockByUserEmail(email))
-                .thenReturn(Optional.empty(), Optional.of(stats));
-        when(userRepository.findByEmail(email)).thenReturn(user);
-        when(userRepository.findWithLockById(user.getId())).thenReturn(Optional.of(user));
+        UserStats stats = UserStats.builder()
+                .gamePlaySeconds(100)
+                .activeGameMode("stocks")
+                .lastGameActivityAt(LocalDateTime.now().minusSeconds(10))
+                .build();
+        when(userStatsRepository.findWithLockByUserEmail(email)).thenReturn(Optional.of(stats));
 
-        assertEquals(3600, claimService.getGameClaimCooldownSeconds(email));
+        var progress = claimService.recordGameActivity(email, "stocks", "up");
+
+        assertEquals(110, progress.activeSeconds());
+        assertEquals("stocks", stats.getActiveGameMode());
+        verify(userStatsRepository).save(stats);
+    }
+
+    @Test
+    void firstGameActionStartsActivityWithoutCreditingElapsedTime() {
+        String email = "player@example.com";
+        UserStats stats = UserStats.builder().build();
+        when(userStatsRepository.findWithLockByUserEmail(email)).thenReturn(Optional.of(stats));
+
+        var progress = claimService.recordGameActivity(email, "crypto", "down");
+
+        assertEquals(0, progress.activeSeconds());
+        assertEquals("crypto", stats.getActiveGameMode());
+        assertNotNull(stats.getLastGameActivityAt());
+        assertNotNull(stats.getLastGameClaimAt());
+    }
+
+    @Test
+    void gameActivityDoesNotCountLongIdleGapsOrModeChanges() {
+        String email = "player@example.com";
+        UserStats stats = UserStats.builder()
+                .gamePlaySeconds(100)
+                .activeGameMode("stocks")
+                .lastGameActivityAt(LocalDateTime.now().minusSeconds(31))
+                .build();
+        when(userStatsRepository.findWithLockByUserEmail(email)).thenReturn(Optional.of(stats));
+
+        var afterIdle = claimService.recordGameActivity(email, "stocks", "down");
+        assertEquals(100, afterIdle.activeSeconds());
+
+        var afterModeChange = claimService.recordGameActivity(email, "crypto", "up");
+        assertEquals(100, afterModeChange.activeSeconds());
+        assertEquals("crypto", stats.getActiveGameMode());
+    }
+
+    @Test
+    void gameActivityRejectsUnknownGameOrDirection() {
+        assertThrows(ResponseStatusException.class,
+                () -> claimService.recordGameActivity("player@example.com", "iframe", "up"));
+        assertThrows(ResponseStatusException.class,
+                () -> claimService.recordGameActivity("player@example.com", "stocks", "hold"));
+        verify(userStatsRepository, never()).findWithLockByUserEmail("player@example.com");
+    }
+
+    @Test
+    void gameClaimProgressReadDoesNotLockOrCreateStats() {
+        String email = "player@example.com";
+        when(userStatsRepository.findByUserEmail(email)).thenReturn(Optional.empty());
+
+        assertEquals(0, claimService.getGameClaimProgress(email).activeSeconds());
+        verify(userStatsRepository, never()).findWithLockByUserEmail(email);
         verify(userStatsRepository, never()).save(any(UserStats.class));
         verify(userRepository, never()).save(any(User.class));
     }

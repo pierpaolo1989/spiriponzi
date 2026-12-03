@@ -8,6 +8,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.Random;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -19,6 +20,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.soa.spiriponzi.dto.ClaimDto;
 import com.soa.spiriponzi.dto.DailyClaimPointDto;
+import com.soa.spiriponzi.dto.GameClaimProgressDto;
 import com.soa.spiriponzi.dto.UserStatsDto;
 import com.soa.spiriponzi.exception.ClaimException;
 import com.soa.spiriponzi.model.Claim;
@@ -38,6 +40,10 @@ public class ClaimServiceImpl implements ClaimService {
 
 	private static final int GAME_CLAIM_AMOUNT = 50;
 	private static final long GAME_CLAIM_INTERVAL_SECONDS = 60 * 60;
+	private static final long GAME_ACTIVITY_MIN_GAP_SECONDS = 5;
+	private static final long GAME_ACTIVITY_MAX_GAP_SECONDS = 30;
+	private static final Set<String> GAME_MODES = Set.of("stocks", "crypto");
+	private static final Set<String> GAME_DIRECTIONS = Set.of("up", "down");
 
 	private final ClaimRepository claimRepository;
 	private final UserRepository userRepository;
@@ -103,14 +109,64 @@ public class ClaimServiceImpl implements ClaimService {
 
 	@Override
 	@Transactional
-	public long getGameClaimCooldownSeconds(String email) {
+	public GameClaimProgressDto getGameClaimProgress(String email) {
+		return userStatsRepository.findByUserEmail(email)
+				.map(this::gameClaimProgress)
+				.orElseGet(() -> gameClaimProgress(null));
+	}
+
+	@Override
+	@Transactional
+	public GameClaimProgressDto recordGameActivity(String email, String gameMode, String direction) {
+		if (gameMode == null || direction == null
+				|| !GAME_MODES.contains(gameMode) || !GAME_DIRECTIONS.contains(direction)) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid market game activity");
+		}
+
 		UserStats userStats = getOrCreateLockedStats(email);
+		int activeSeconds = gamePlaySeconds(userStats);
+		if (activeSeconds >= GAME_CLAIM_INTERVAL_SECONDS) {
+			clearGameActivity(userStats);
+			userStatsRepository.save(userStats);
+			return gameClaimProgress(userStats);
+		}
+
 		LocalDateTime now = LocalDateTime.now();
-		if (userStats.getLastGameClaimAt() == null) {
-			userStats.setLastGameClaimAt(now);
+		LocalDateTime lastActivity = userStats.getLastGameActivityAt();
+		if (!gameMode.equals(userStats.getActiveGameMode()) || lastActivity == null) {
+			userStats.setActiveGameMode(gameMode);
+			userStats.setLastGameActivityAt(now);
+			if (userStats.getLastGameClaimAt() == null) {
+				userStats.setLastGameClaimAt(now);
+			}
+		} else {
+			long elapsedSeconds = Duration.between(lastActivity, now).getSeconds();
+			if (elapsedSeconds < 0 || elapsedSeconds > GAME_ACTIVITY_MAX_GAP_SECONDS) {
+				userStats.setLastGameActivityAt(now);
+			} else if (elapsedSeconds >= GAME_ACTIVITY_MIN_GAP_SECONDS) {
+				userStats.setGamePlaySeconds((int) Math.min(
+						GAME_CLAIM_INTERVAL_SECONDS, activeSeconds + elapsedSeconds));
+				userStats.setLastGameActivityAt(now);
+			}
+		}
+
+		userStatsRepository.save(userStats);
+		if (gamePlaySeconds(userStats) >= GAME_CLAIM_INTERVAL_SECONDS) {
+			clearGameActivity(userStats);
 			userStatsRepository.save(userStats);
 		}
-		return secondsUntil(userStats.getLastGameClaimAt(), GAME_CLAIM_INTERVAL_SECONDS, now);
+		return gameClaimProgress(userStats);
+	}
+
+	@Override
+	@Transactional
+	public void stopGameActivity(String email) {
+		userStatsRepository.findWithLockByUserEmail(email).ifPresent(userStats -> {
+			if (userStats.getLastGameActivityAt() != null || userStats.getActiveGameMode() != null) {
+				clearGameActivity(userStats);
+				userStatsRepository.save(userStats);
+			}
+		});
 	}
 
 	@Override
@@ -119,13 +175,9 @@ public class ClaimServiceImpl implements ClaimService {
 		UserStats userStats = getOrCreateLockedStats(email);
 		LocalDateTime now = LocalDateTime.now();
 		LocalDateTime lastGameClaimAt = userStats.getLastGameClaimAt();
-		if (lastGameClaimAt == null) {
-			userStats.setLastGameClaimAt(now);
-			userStatsRepository.save(userStats);
-			throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Wait 1 hour before claiming game coins");
-		}
-		if (secondsUntilGameClaim(lastGameClaimAt, now) > 0) {
-			throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Wait before claiming game coins again");
+		if (gamePlaySeconds(userStats) < GAME_CLAIM_INTERVAL_SECONDS) {
+			throw new ResponseStatusException(
+					HttpStatus.TOO_MANY_REQUESTS, "Complete 60 minutes of active market gameplay before claiming");
 		}
 
 		User user = userRepository.findByEmail(email);
@@ -148,6 +200,8 @@ public class ClaimServiceImpl implements ClaimService {
 		userStats.setAnnualPoints(userStats.getAnnualPoints() + GAME_CLAIM_AMOUNT);
 		userStats.setNumberOfClaims(userStats.getNumberOfClaims() + 1);
 		userStats.setLastGameClaimAt(now);
+		userStats.setGamePlaySeconds(0);
+		clearGameActivity(userStats);
 		userStatsRepository.save(userStats);
 
 		return UserStatsDto.builder()
@@ -178,15 +232,27 @@ public class ClaimServiceImpl implements ClaimService {
 		}
 		UserStats userStats = new UserStats();
 		userStats.setUser(user);
-		userStats.setLastGameClaimAt(LocalDateTime.now());
 		userStatsRepository.save(userStats);
 		user.setUserStats(userStats);
 		userRepository.save(user);
 		return userStats;
 	}
 
-	private long secondsUntilGameClaim(LocalDateTime lastGameClaimAt, LocalDateTime now) {
-		return secondsUntil(lastGameClaimAt, GAME_CLAIM_INTERVAL_SECONDS, now);
+	private GameClaimProgressDto gameClaimProgress(UserStats userStats) {
+		long activeSeconds = userStats == null
+				? 0 : Math.min(GAME_CLAIM_INTERVAL_SECONDS, gamePlaySeconds(userStats));
+		long remainingSeconds = GAME_CLAIM_INTERVAL_SECONDS - activeSeconds;
+		return new GameClaimProgressDto(
+				activeSeconds, GAME_CLAIM_INTERVAL_SECONDS, remainingSeconds, remainingSeconds == 0);
+	}
+
+	private int gamePlaySeconds(UserStats userStats) {
+		return userStats.getGamePlaySeconds() == null ? 0 : Math.max(0, userStats.getGamePlaySeconds());
+	}
+
+	private void clearGameActivity(UserStats userStats) {
+		userStats.setLastGameActivityAt(null);
+		userStats.setActiveGameMode(null);
 	}
 
 	private long secondsUntil(LocalDateTime start, long intervalSeconds) {
