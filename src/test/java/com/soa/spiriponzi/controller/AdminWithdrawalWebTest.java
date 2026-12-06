@@ -152,6 +152,9 @@ class AdminWithdrawalWebTest {
         assertTrue(html.contains("approximately $17.5 billion in net principal deposited"));
         assertTrue(html.contains("approximately $100 million"));
         assertTrue(html.contains("Kirill Doronin, Eduard Sabirov and Zygmunt Zygmuntovich"));
+        assertTrue(html.contains("id=\"world-map-title\""));
+        assertEquals(10, html.split("<a class=\"ponzi-world-marker", -1).length - 1);
+        assertTrue(html.contains("href=\"#case-10\""));
 
         String homepage = mvc.perform(get("/").servletPath(""))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();

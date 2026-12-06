@@ -199,6 +199,150 @@
 	text-decoration: underline;
 }
 
+.ponzi-world-card {
+	background: linear-gradient(145deg, #fff, #f5f7ff);
+	border: 0;
+	border-radius: 12px;
+	margin: 1.5rem 0;
+}
+
+.ponzi-world-card h2 {
+	color: #3a3b45;
+	font-size: 1.3rem;
+	font-weight: 800;
+	margin: 0.35rem 0;
+}
+
+.ponzi-world-map-view {
+	border-radius: 18px;
+	display: block;
+	height: auto;
+	margin: 1.25rem 0;
+	width: 100%;
+}
+
+.ponzi-world-ocean {
+	fill: url(#world-ocean);
+}
+
+.ponzi-world-grid path {
+	fill: none;
+	stroke: rgba(144, 182, 232, 0.16);
+	stroke-width: 1;
+}
+
+.ponzi-world-land path {
+	fill: url(#world-land);
+	stroke: #8bc7e8;
+	stroke-linejoin: round;
+	stroke-width: 1.5;
+}
+
+.ponzi-world-continent-labels {
+	fill: rgba(205, 222, 255, 0.68);
+	font-size: 10px;
+	font-weight: 800;
+	letter-spacing: 0.12em;
+	text-anchor: middle;
+}
+
+.ponzi-world-leaders path {
+	fill: none;
+	stroke: #ffe59a;
+	stroke-dasharray: 3 3;
+	stroke-width: 1.5;
+}
+
+.ponzi-marker-halo {
+	fill: rgba(255, 214, 102, 0.18);
+	stroke: rgba(255, 214, 102, 0.65);
+	stroke-width: 1;
+}
+
+.ponzi-marker-dot {
+	fill: #ffd166;
+	stroke: #fff6d8;
+	stroke-width: 2;
+}
+
+.ponzi-world-marker text {
+	fill: #1b2451;
+	font-size: 8px;
+	font-weight: 900;
+	pointer-events: none;
+	text-anchor: middle;
+}
+
+.ponzi-world-marker {
+	cursor: pointer;
+	outline: none;
+}
+
+.ponzi-world-marker:hover .ponzi-marker-halo,
+.ponzi-world-marker:focus .ponzi-marker-halo {
+	fill: rgba(255, 90, 177, 0.5);
+	stroke: #fff;
+	stroke-width: 2;
+}
+
+.ponzi-world-marker-global .ponzi-marker-dot {
+	fill: #ff7bce;
+}
+
+.ponzi-world-legend {
+	display: grid;
+	gap: 0.6rem;
+	grid-template-columns: repeat(5, minmax(0, 1fr));
+	list-style: none;
+	margin: 1rem 0 0;
+	padding: 0;
+}
+
+.ponzi-world-legend a {
+	align-items: center;
+	background: #fff;
+	border: 1px solid #e3e8f7;
+	border-radius: 0.6rem;
+	color: #3a3b45;
+	display: flex;
+	font-size: 0.78rem;
+	font-weight: 800;
+	gap: 0.55rem;
+	height: 100%;
+	min-height: 58px;
+	padding: 0.5rem;
+	text-decoration: none;
+	transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.ponzi-world-legend a:hover,
+.ponzi-world-legend a:focus {
+	background: #eef2ff;
+	border-color: #9aadef;
+	color: #243b73;
+}
+
+.ponzi-world-legend a > span:first-child {
+	align-items: center;
+	background: linear-gradient(145deg, #263d75, #4e73df);
+	border-radius: 50%;
+	color: #fff;
+	display: inline-flex;
+	flex: 0 0 1.8rem;
+	font-size: 0.68rem;
+	height: 1.8rem;
+	justify-content: center;
+}
+
+.ponzi-world-legend small {
+	color: #858796;
+	display: block;
+	font-size: 0.67rem;
+	font-weight: 600;
+	line-height: 1.25;
+	margin-top: 0.15rem;
+}
+
 .ponzi-takeaway {
 	align-items: flex-start;
 	background: linear-gradient(120deg, #fff, #f3f6ff);
@@ -245,6 +389,10 @@
 		grid-template-columns: 1fr;
 		gap: 0.75rem;
 	}
+
+	.ponzi-world-legend {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
 }
 
 @media (max-width: 430px) {
@@ -269,7 +417,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.ponzi-map a {
+	.ponzi-map a,
+	.ponzi-world-legend a {
 		transition: none;
 	}
 }
