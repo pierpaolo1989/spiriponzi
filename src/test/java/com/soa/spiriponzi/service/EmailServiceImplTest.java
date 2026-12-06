@@ -41,6 +41,35 @@ class EmailServiceImplTest {
     }
 
     @Test
+    void weeklyRecapEmailIncludesPointsPromoExpiryAndReferralLinkInEnglish() throws Exception {
+        Configuration configuration = mock(Configuration.class);
+        JavaMailSender mailSender = mock(JavaMailSender.class);
+        MimeMessage message = new MimeMessage(Session.getInstance(new Properties()));
+        when(mailSender.createMimeMessage()).thenReturn(message);
+        EmailServiceImpl emailService = new EmailServiceImpl(configuration, mailSender);
+        ReflectionTestUtils.setField(emailService, "fromAddress", "info@spiriponzi.cloud");
+
+        emailService.sendWeeklyRecapEmail(
+                "user@example.com", "2026-11-30", "175", "SP-TEST",
+                "https://www.spiriponzi.cloud/promotions",
+                "https://www.spiriponzi.cloud/affiliate/click/REF123");
+
+        verify(mailSender).send(message);
+        message.saveChanges();
+        assertEquals("user@example.com", message.getAllRecipients()[0].toString());
+        assertEquals("Your Spiriponzi weekly recap + 100 coins", message.getSubject());
+        String plainText = findTextPart(message, "text/plain");
+        assertTrue(plainText.contains("175 coins"), plainText);
+        assertTrue(plainText.contains("SP-TEST"), plainText);
+        assertTrue(plainText.contains("December 31, 2099"), plainText);
+        assertTrue(plainText.contains("affiliate/click/REF123"), plainText);
+        String html = findTextPart(message, "text/html");
+        assertTrue(html.contains("lang=\"en\""), html);
+        assertTrue(html.contains("December 31, 2099"), html);
+        assertTrue(html.contains("affiliate/click/REF123"), html);
+    }
+
+    @Test
     void supportTicketIsSentToSupportWithRequesterAsReplyTo() throws Exception {
         Configuration configuration = mock(Configuration.class);
         JavaMailSender mailSender = mock(JavaMailSender.class);

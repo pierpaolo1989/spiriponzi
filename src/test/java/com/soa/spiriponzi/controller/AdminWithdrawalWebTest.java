@@ -316,6 +316,7 @@ class AdminWithdrawalWebTest {
         assertTrue(html.contains("id=\"themeToggle\""));
         assertTrue(html.contains("/css/user-dark-mode.css"));
         assertTrue(html.contains("spiriponzi.theme"));
+        assertTrue(html.contains("class=\"claim-hourly-message text-center\""));
         int modalStart = html.lastIndexOf("<div class=\"modal fade adblock-notice\"");
         int modalEnd = html.indexOf("<!-- Bootstrap core JavaScript-->", modalStart);
         assertTrue(modalStart >= 0);

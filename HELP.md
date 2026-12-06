@@ -35,6 +35,14 @@ remain active.
 Requests reserve points; rejected unpaid requests return them. BTC and ETH are
 converted manually at the rate available when paying.
 
+### Weekly recap emails
+
+Confirmed users receive an English weekly points recap and a one-time 100-coin
+promo code on Sundays at 17:00 Europe/Rome time. Each week's code is listed in
+the admin promo-code page, supports up to 2,147,483,647 redemptions, and expires
+on December 31, 2099. Set `WEEKLY_RECAP_EMAIL_ENABLED=false` to disable the
+scheduled emails; they are enabled by default.
+
 Administrators use `/admin/withdrawals` to review and approve requests. Approval
 does not send money: pay using an external wallet or PayPal, then record the actual
 amount and transaction reference. Check the current balance, destination, network,

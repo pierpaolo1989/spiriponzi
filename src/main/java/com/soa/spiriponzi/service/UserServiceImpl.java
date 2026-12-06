@@ -48,6 +48,7 @@ public class UserServiceImpl implements UserService {
     private final PasswordResetTokenRepository passwordResetTokenRepository;
     private final EmailVerificationTokenRepository emailVerificationTokenRepository;
     private final UserStatsRepository userStatsRepository;
+    private final ClaimRepository claimRepository;
     private final RoleRepository roleRepository;
     private final PasswordEncoder passwordEncoder;
     private final EmailService emailService;
@@ -203,6 +204,17 @@ public class UserServiceImpl implements UserService {
         referrerStats.setMonthlyPoints(referrerStats.getMonthlyPoints() + REFERRAL_REWARD);
         userStatsRepository.save(userStats);
         userStatsRepository.save(referrerStats);
+        LocalDateTime rewardedAt = LocalDateTime.now();
+        claimRepository.save(Claim.builder()
+                .user(user)
+                .dateRequest(rewardedAt)
+                .amount(REFERRAL_REWARD)
+                .build());
+        claimRepository.save(Claim.builder()
+                .user(user.getReferredBy())
+                .dateRequest(rewardedAt)
+                .amount(REFERRAL_REWARD)
+                .build());
     }
 
     private void sendActivationEmail(User user) {

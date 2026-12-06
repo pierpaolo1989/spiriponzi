@@ -29,6 +29,8 @@ public class PromoCodeService {
     private static final String CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     private static final int CODE_LENGTH = 16;
     private static final int CODE_GENERATION_ATTEMPTS = 5;
+    private static final int WEEKLY_RECAP_POINTS = 100;
+    private static final LocalDate WEEKLY_RECAP_EXPIRY = LocalDate.of(2099, 12, 31);
     private static final SecureRandom RANDOM = new SecureRandom();
 
     private final PromoCodeRepository promoCodeRepository;
@@ -50,6 +52,21 @@ public class PromoCodeService {
                     HttpStatus.BAD_REQUEST, "Punti, utilizzi e data di scadenza devono essere validi.");
         }
 
+        return createCode(points, maxRedemptions, expiresOn, null);
+    }
+
+    @Transactional
+    public PromoCode createWeeklyRecapCode(LocalDate weekStartingOn) {
+        if (weekStartingOn == null || weekStartingOn.getDayOfWeek() != java.time.DayOfWeek.MONDAY) {
+            throw new IllegalArgumentException("The weekly recap promo code must be keyed by a Monday.");
+        }
+        return promoCodeRepository.findByCampaignWeekStart(weekStartingOn)
+                .orElseGet(() -> createCode(
+                        WEEKLY_RECAP_POINTS, Integer.MAX_VALUE, WEEKLY_RECAP_EXPIRY, weekStartingOn));
+    }
+
+    private PromoCode createCode(
+            int points, int maxRedemptions, LocalDate expiresOn, LocalDate campaignWeekStart) {
         for (int attempt = 0; attempt < CODE_GENERATION_ATTEMPTS; attempt++) {
             String code = generateCode();
             if (!promoCodeRepository.existsByCode(code)) {
@@ -60,6 +77,7 @@ public class PromoCodeService {
                 promoCode.setRedemptionsUsed(0);
                 promoCode.setExpiresOn(expiresOn);
                 promoCode.setCreatedAt(LocalDateTime.now(clock));
+                promoCode.setCampaignWeekStart(campaignWeekStart);
                 return promoCodeRepository.save(promoCode);
             }
         }

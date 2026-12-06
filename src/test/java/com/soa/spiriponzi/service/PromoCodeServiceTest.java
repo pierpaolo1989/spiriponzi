@@ -67,6 +67,24 @@ class PromoCodeServiceTest {
     }
 
     @Test
+    void createsAndReusesOneHundredPointCodeForEachWeek() {
+        LocalDate weekStartingOn = LocalDate.of(2026, 11, 23);
+        when(promoCodeRepository.findByCampaignWeekStart(weekStartingOn)).thenReturn(Optional.empty());
+        when(promoCodeRepository.existsByCode(anyString())).thenReturn(false);
+        when(promoCodeRepository.save(any(PromoCode.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        PromoCode result = service.createWeeklyRecapCode(weekStartingOn);
+
+        assertEquals(100, result.getPoints());
+        assertEquals(Integer.MAX_VALUE, result.getMaxRedemptions());
+        assertEquals(LocalDate.of(2099, 12, 31), result.getExpiresOn());
+        assertEquals(weekStartingOn, result.getCampaignWeekStart());
+        when(promoCodeRepository.findByCampaignWeekStart(weekStartingOn)).thenReturn(Optional.of(result));
+        assertEquals(result, service.createWeeklyRecapCode(weekStartingOn));
+        verify(promoCodeRepository).save(result);
+    }
+
+    @Test
     void redemptionCreditsPointsAndConsumesOneUse() {
         PromoCode promoCode = promoCode(250, 5, 0);
         User user = new User();

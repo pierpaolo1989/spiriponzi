@@ -43,4 +43,7 @@ public class PromoCode {
 
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
+
+    @Column(name = "campaign_week_start", unique = true)
+    private LocalDate campaignWeekStart;
 }

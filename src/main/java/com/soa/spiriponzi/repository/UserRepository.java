@@ -16,6 +16,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByGoogleSubject(String googleSubject);
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<User> findWithLockById(Long id);
+    List<User> findAllByEnabledTrueOrderByIdAsc();
     List<User> findTop5ByOrderByIdDesc();
     List<User> findTop10ByEnabledFalseOrderByIdDesc();
 

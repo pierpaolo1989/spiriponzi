@@ -1,6 +1,7 @@
 package com.soa.spiriponzi.repository;
 
 import java.util.List;
+import java.time.LocalDate;
 import java.util.Optional;
 
 import jakarta.persistence.LockModeType;
@@ -13,6 +14,8 @@ import com.soa.spiriponzi.model.PromoCode;
 
 public interface PromoCodeRepository extends JpaRepository<PromoCode, Long> {
     boolean existsByCode(String code);
+
+    Optional<PromoCode> findByCampaignWeekStart(LocalDate campaignWeekStart);
 
     List<PromoCode> findAllByOrderByCreatedAtDesc();
 

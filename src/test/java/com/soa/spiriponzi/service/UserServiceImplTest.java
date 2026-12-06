@@ -4,12 +4,14 @@ import com.soa.spiriponzi.dto.UserDto;
 import com.soa.spiriponzi.dto.UpdateUserDto;
 import com.soa.spiriponzi.dto.RecoverPasswordDto;
 import com.soa.spiriponzi.model.Ad;
+import com.soa.spiriponzi.model.Claim;
 import com.soa.spiriponzi.model.EmailVerificationToken;
 import com.soa.spiriponzi.model.PasswordResetToken;
 import com.soa.spiriponzi.model.Role;
 import com.soa.spiriponzi.model.User;
 import com.soa.spiriponzi.model.UserStats;
 import com.soa.spiriponzi.repository.AdRepository;
+import com.soa.spiriponzi.repository.ClaimRepository;
 import com.soa.spiriponzi.repository.EmailVerificationTokenRepository;
 import com.soa.spiriponzi.repository.PasswordResetTokenRepository;
 import com.soa.spiriponzi.repository.RoleRepository;
@@ -37,6 +39,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -44,6 +47,7 @@ class UserServiceImplTest {
 
     private UserRepository userRepository;
     private UserStatsRepository userStatsRepository;
+    private ClaimRepository claimRepository;
     private WithdrawRepository withdrawRepository;
     private PasswordResetTokenRepository passwordResetTokenRepository;
     private EmailVerificationTokenRepository emailVerificationTokenRepository;
@@ -58,6 +62,7 @@ class UserServiceImplTest {
     void setUp() {
         userRepository = mock(UserRepository.class);
         userStatsRepository = mock(UserStatsRepository.class);
+        claimRepository = mock(ClaimRepository.class);
         withdrawRepository = mock(WithdrawRepository.class);
         passwordResetTokenRepository = mock(PasswordResetTokenRepository.class);
         emailVerificationTokenRepository = mock(EmailVerificationTokenRepository.class);
@@ -71,6 +76,7 @@ class UserServiceImplTest {
                 passwordResetTokenRepository,
                 emailVerificationTokenRepository,
                 userStatsRepository,
+                claimRepository,
                 roleRepository,
                 passwordEncoder,
                 emailService,
@@ -247,6 +253,11 @@ class UserServiceImplTest {
         verify(emailVerificationTokenRepository).delete(token);
         verify(userStatsRepository).save(newUserStats);
         verify(userStatsRepository).save(referrerStats);
+        org.mockito.ArgumentCaptor<Claim> claims = org.mockito.ArgumentCaptor.forClass(Claim.class);
+        verify(claimRepository, times(2)).save(claims.capture());
+        assertTrue(claims.getAllValues().stream().allMatch(claim -> claim.getAmount() == 1000));
+        assertTrue(claims.getAllValues().stream().anyMatch(claim -> claim.getUser() == newUser));
+        assertTrue(claims.getAllValues().stream().anyMatch(claim -> claim.getUser() == referrer));
     }
 
     @Test
