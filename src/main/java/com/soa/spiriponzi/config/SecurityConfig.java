@@ -101,7 +101,8 @@ public class SecurityConfig {
                                 response.sendRedirect(request.getContextPath() + "/login?unverified");
                                 return;
                             }
-                            response.sendRedirect(request.getContextPath() + "/login?error=true");
+                            request.getSession(true).setAttribute("loginError", Boolean.TRUE);
+                            response.sendRedirect(request.getContextPath() + "/login");
                         })
                         .successHandler((request, response, authentication) -> {
                             boolean isAdmin = authentication.getAuthorities()

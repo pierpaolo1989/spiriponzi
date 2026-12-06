@@ -28,6 +28,7 @@ import com.soa.spiriponzi.service.OfferwallService;
 import com.soa.spiriponzi.service.UserService;
 
 import jakarta.validation.Valid;
+import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.List;
 import java.nio.charset.StandardCharsets;
@@ -80,7 +81,13 @@ public class AuthController {
 	}
 
 	@GetMapping("/login")
-	public String loginForm() {
+	public String loginForm(Model model, HttpServletRequest request) {
+		var session = request.getSession(false);
+		boolean loginError = session != null && Boolean.TRUE.equals(session.getAttribute("loginError"));
+		model.addAttribute("loginError", loginError);
+		if (loginError) {
+			session.removeAttribute("loginError");
+		}
 		return "login";
 	}
 

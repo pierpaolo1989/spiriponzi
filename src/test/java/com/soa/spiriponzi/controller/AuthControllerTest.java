@@ -14,13 +14,16 @@ import com.soa.spiriponzi.service.OfferwallService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.validation.BindingResult;
-import org.springframework.ui.ExtendedModelMap;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.ui.ExtendedModelMap;
+import org.springframework.validation.BindingResult;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -64,9 +67,22 @@ class AuthControllerTest {
         assertEquals("terms", controller.terms());
         assertEquals("ponzi-university", controller.ponziUniversity());
         assertEquals("redirect:/ponzi-university", controller.legacyPonziUniversity());
-        assertEquals("login", controller.loginForm());
+        assertEquals("login", controller.loginForm(new ExtendedModelMap(), new MockHttpServletRequest()));
         assertEquals("recover-password", controller.recoverPassword(new ExtendedModelMap()));
         assertEquals("register", controller.showRegistrationForm(new ExtendedModelMap(), null));
+    }
+
+    @Test
+    void loginFormConsumesFailedLoginNoticeFromSession() {
+        ExtendedModelMap model = new ExtendedModelMap();
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute("loginError", Boolean.TRUE);
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setSession(session);
+
+        assertEquals("login", controller.loginForm(model, request));
+        assertEquals(Boolean.TRUE, model.get("loginError"));
+        assertNull(session.getAttribute("loginError"));
     }
 
     @Test

@@ -155,6 +155,9 @@ class AdminWithdrawalWebTest {
         assertTrue(html.contains("id=\"world-map-title\""));
         assertEquals(10, html.split("<a class=\"ponzi-world-marker", -1).length - 1);
         assertTrue(html.contains("href=\"#case-10\""));
+        assertTrue(html.contains("data-aa=\"2462874\""));
+        assertTrue(html.contains("src=\"https://acceptable.a-ads.com/2462874/?size=Adaptive\""));
+        assertTrue(html.indexOf("class=\"my-4\"") > html.indexOf("</svg>"));
 
         String homepage = mvc.perform(get("/").servletPath(""))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
