@@ -97,8 +97,11 @@ public class SecurityConfig {
                         .loginPage("/login")
                         .loginProcessingUrl("/login")
                         .failureHandler((request, response, exception) -> {
-                            String status = exception instanceof DisabledException ? "unverified" : "error";
-                            response.sendRedirect(request.getContextPath() + "/login?" + status);
+                            if (exception instanceof DisabledException) {
+                                response.sendRedirect(request.getContextPath() + "/login?unverified");
+                                return;
+                            }
+                            response.sendRedirect(request.getContextPath() + "/login?error=true");
                         })
                         .successHandler((request, response, authentication) -> {
                             boolean isAdmin = authentication.getAuthorities()

@@ -81,11 +81,18 @@ class GoogleAuthWebTest {
         mvc.perform(post("/login").servletPath("/login")
                         .param("username", "missing@example.com").param("password", "incorrect"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/login?error"));
+                .andExpect(redirectedUrl("/login?error=true"));
+
+        mvc.perform(get("/login").servletPath("/login").param("error", "true"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("class=\"alert alert-danger text-center\"")))
+                .andExpect(content().string(containsString("Email, admin username, or password is incorrect")));
 
         mvc.perform(get("/login").servletPath("/login").param("error", ""))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Email or password is incorrect")))
+                .andExpect(content().string(containsString("Email, admin username, or password is incorrect")))
+                .andExpect(content().string(containsString("type=\"text\" id=\"username\"")))
+                .andExpect(content().string(containsString("Email or admin username")))
                 .andExpect(content().string(containsString("id=\"loginForm\"")))
                 .andExpect(content().string(containsString("autocomplete=\"current-password\"")))
                 .andExpect(content().string(containsString("Signing in...")));
