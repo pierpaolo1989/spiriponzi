@@ -93,6 +93,7 @@ public class EmailServiceImpl implements EmailService {
 			String weekStartingOn,
 			String pointsEarned,
 			String promoCode,
+			String promoCodeExpiresAt,
 			String promotionsUrl,
 			String referralUrl) throws MessagingException {
 		MimeMessage mimeMessage = javaMailSender.createMimeMessage();
@@ -108,11 +109,11 @@ public class EmailServiceImpl implements EmailService {
 				You earned %s coins this week.
 
 				Your 100-coin promo code: %s
-				Redeem it at %s. It is valid until December 31, 2099, and can be redeemed once per account.
+				Redeem it at %s. It is valid until %s (Rome time) and can be redeemed once per account.
 
 				Invite friends to join Spiriponzi and help grow the community:
 				%s
-				""".formatted(weekStartingOn, pointsEarned, promoCode, promotionsUrl, referralUrl);
+				""".formatted(weekStartingOn, pointsEarned, promoCode, promotionsUrl, promoCodeExpiresAt, referralUrl);
 		String htmlContent = """
 				<!doctype html>
 				<html lang="en">
@@ -124,7 +125,7 @@ public class EmailServiceImpl implements EmailService {
 					<p style="margin:20px 0;text-align:center;">
 						<strong style="display:inline-block;padding:12px 20px;border:1px solid #dfe5fa;border-radius:8px;background:#f8f9fc;color:#243b73;font-family:monospace;font-size:24px;letter-spacing:0.1em;">%s</strong>
 					</p>
-					<p><a href="%s">Redeem your code</a>. It is valid until December 31, 2099, and can be redeemed once per account.</p>
+					<p><a href="%s">Redeem your code</a>. It is valid until %s (Rome time) and can be redeemed once per account.</p>
 					<p>Invite friends to join Spiriponzi and help grow the community:</p>
 					<p><a href="%s">%s</a></p>
 				</body>
@@ -134,6 +135,7 @@ public class EmailServiceImpl implements EmailService {
 				HtmlUtils.htmlEscape(pointsEarned),
 				HtmlUtils.htmlEscape(promoCode),
 				HtmlUtils.htmlEscape(promotionsUrl),
+				HtmlUtils.htmlEscape(promoCodeExpiresAt),
 				HtmlUtils.htmlEscape(referralUrl),
 				HtmlUtils.htmlEscape(referralUrl));
 		helper.setText(plainText, htmlContent);

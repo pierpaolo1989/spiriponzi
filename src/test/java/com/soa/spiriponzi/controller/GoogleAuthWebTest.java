@@ -19,6 +19,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
@@ -88,11 +89,12 @@ class GoogleAuthWebTest {
         mvc.perform(get("/login").servletPath("/login").session(session))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("class=\"alert alert-danger text-center\"")))
-                .andExpect(content().string(containsString("Email or password is incorrect")));
+                .andExpect(content().string(containsString("Email or password is incorrect.")))
+                .andExpect(content().string(not(containsString("Check your credentials and try again"))));
 
         mvc.perform(get("/login").servletPath("/login").param("error", ""))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("Email or password is incorrect")))
+                .andExpect(content().string(containsString("Email or password is incorrect.")))
                 .andExpect(content().string(containsString("type=\"text\" id=\"username\"")))
                 .andExpect(content().string(containsString("placeholder=\"Email\"")))
                 .andExpect(content().string(containsString("id=\"loginForm\"")))

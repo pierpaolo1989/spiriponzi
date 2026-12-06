@@ -3,11 +3,14 @@ package com.soa.spiriponzi.service;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.DayOfWeek;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -36,6 +39,8 @@ import lombok.extern.slf4j.Slf4j;
 public class WeeklyRecapEmailJob {
     private static final ZoneId SCHEDULE_ZONE = ZoneId.of("Europe/Rome");
     private static final LocalTime SEND_TIME = LocalTime.of(17, 0);
+    private static final DateTimeFormatter PROMO_EXPIRY_FORMAT =
+            DateTimeFormatter.ofPattern("MMMM d, yyyy 'at' h:mm a z", Locale.ENGLISH);
 
     private final ClaimRepository claimRepository;
     private final PromoCodeRedemptionRepository redemptionRepository;
@@ -50,7 +55,7 @@ public class WeeklyRecapEmailJob {
 
     @EventListener(ApplicationReadyEvent.class)
     public void prepareWeeklyPromoCode() {
-        LocalDate weekStartingOn = currentWeekStartingOn();
+        LocalDate weekStartingOn = nextRecapWeekStartingOn();
         promoCodeService.createWeeklyRecapCode(weekStartingOn);
         log.info("Weekly recap promo code prepared for week starting {}", weekStartingOn);
     }
@@ -61,8 +66,13 @@ public class WeeklyRecapEmailJob {
         LocalDate sunday = weekStartingOn.plusDays(6);
         LocalDateTime start = toServerLocalDateTime(weekStartingOn, LocalTime.MIDNIGHT);
         LocalDateTime end = toServerLocalDateTime(sunday, SEND_TIME);
-        PromoCode promoCode = promoCodeService.createWeeklyRecapCode(weekStartingOn);
         Map<Long, Double> weeklyPoints = findWeeklyPoints(start, end);
+        int deletedPromoCodes = promoCodeService.deleteExpiredWeeklyRecapCodes();
+        if (deletedPromoCodes > 0) {
+            log.info("Deleted {} expired weekly recap promo codes", deletedPromoCodes);
+        }
+        PromoCode promoCode = promoCodeService.createWeeklyRecapCode(weekStartingOn);
+        String promoExpiry = promoCode.getExpiresAt().atZone(SCHEDULE_ZONE).format(PROMO_EXPIRY_FORMAT);
 
         String baseUrl = publicBaseUrl.replaceAll("/+$", "");
         String promotionsUrl = UriComponentsBuilder.fromUriString(baseUrl)
@@ -83,7 +93,7 @@ public class WeeklyRecapEmailJob {
                     .toPlainString();
             try {
                 emailService.sendWeeklyRecapEmail(
-                        user.getEmail(), weekStartingOn.toString(), points, promoCode.getCode(),
+                        user.getEmail(), weekStartingOn.toString(), points, promoCode.getCode(), promoExpiry,
                         promotionsUrl, referralUrl);
                 sent++;
             } catch (MessagingException | MailException exception) {
@@ -97,6 +107,13 @@ public class WeeklyRecapEmailJob {
 
     private LocalDate currentWeekStartingOn() {
         return LocalDate.now(clock.withZone(SCHEDULE_ZONE)).with(DayOfWeek.MONDAY);
+    }
+
+    private LocalDate nextRecapWeekStartingOn() {
+        LocalDate weekStartingOn = currentWeekStartingOn();
+        Instant scheduledSendAt = weekStartingOn.plusDays(6).atTime(SEND_TIME)
+                .atZone(SCHEDULE_ZONE).toInstant();
+        return clock.instant().isBefore(scheduledSendAt) ? weekStartingOn : weekStartingOn.plusWeeks(1);
     }
 
     private Map<Long, Double> findWeeklyPoints(LocalDateTime start, LocalDateTime end) {

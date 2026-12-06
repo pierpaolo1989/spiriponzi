@@ -492,9 +492,14 @@ class AdminWithdrawalWebTest {
         assertTrue(html.contains("data-paypal=\"pay@example.com\""));
         int adPosition = html.indexOf("data-ad-slot=\"6698101758\"");
         int formPosition = html.indexOf("id=\"withdraw-form\"");
+        int firstSurfAdPosition = html.indexOf("data-aa=\"2462874\"");
+        int secondSurfAdPosition = html.lastIndexOf("data-aa=\"2462874\"");
         int footerPosition = html.indexOf("<footer class=\"sticky-footer");
         assertTrue(adPosition >= 0 && adPosition < formPosition && formPosition < footerPosition,
                 "The ad should stay above the withdrawal form and footer");
+        assertTrue(firstSurfAdPosition >= 0 && firstSurfAdPosition < formPosition
+                        && formPosition < secondSurfAdPosition && secondSurfAdPosition < footerPosition,
+                "Surf Ads placements should appear above and below the withdrawal content");
         Matcher token = Pattern.compile("name=\"_csrf\" content=\"([^\"]+)\"").matcher(html);
         assertTrue(token.find(), "The page must expose a CSRF token for its request");
         String json = "{\"amount\":3000,\"currency\":\"PAYPAL\",\"destination\":\"pay@example.com\",\"captchaResponse\":\"captcha-token\"}";

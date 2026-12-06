@@ -51,6 +51,7 @@ class EmailServiceImplTest {
 
         emailService.sendWeeklyRecapEmail(
                 "user@example.com", "2026-11-30", "175", "SP-TEST",
+                "December 13, 2026 at 5:00 PM CET",
                 "https://www.spiriponzi.cloud/promotions",
                 "https://www.spiriponzi.cloud/affiliate/click/REF123");
 
@@ -61,11 +62,11 @@ class EmailServiceImplTest {
         String plainText = findTextPart(message, "text/plain");
         assertTrue(plainText.contains("175 coins"), plainText);
         assertTrue(plainText.contains("SP-TEST"), plainText);
-        assertTrue(plainText.contains("December 31, 2099"), plainText);
+        assertTrue(plainText.contains("December 13, 2026 at 5:00 PM CET"), plainText);
         assertTrue(plainText.contains("affiliate/click/REF123"), plainText);
         String html = findTextPart(message, "text/html");
         assertTrue(html.contains("lang=\"en\""), html);
-        assertTrue(html.contains("December 31, 2099"), html);
+        assertTrue(html.contains("December 13, 2026 at 5:00 PM CET"), html);
         assertTrue(html.contains("affiliate/click/REF123"), html);
     }
 

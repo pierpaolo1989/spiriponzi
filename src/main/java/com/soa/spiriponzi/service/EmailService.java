@@ -20,6 +20,7 @@ public interface EmailService {
 			String weekStartingOn,
 			String pointsEarned,
 			String promoCode,
+			String promoCodeExpiresAt,
 			String promotionsUrl,
 			String referralUrl) throws MessagingException;
 

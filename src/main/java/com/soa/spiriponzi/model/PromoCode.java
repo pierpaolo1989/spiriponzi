@@ -2,6 +2,7 @@ package com.soa.spiriponzi.model;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.Instant;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -46,4 +47,10 @@ public class PromoCode {
 
     @Column(name = "campaign_week_start", unique = true)
     private LocalDate campaignWeekStart;
+
+    @Column(name = "valid_from")
+    private Instant validFrom;
+
+    @Column(name = "expires_at")
+    private Instant expiresAt;
 }

@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Optional;
 
 import com.soa.spiriponzi.model.PromoCode;
@@ -77,11 +78,47 @@ class PromoCodeServiceTest {
 
         assertEquals(100, result.getPoints());
         assertEquals(Integer.MAX_VALUE, result.getMaxRedemptions());
-        assertEquals(LocalDate.of(2099, 12, 31), result.getExpiresOn());
+        assertEquals(LocalDate.of(2026, 12, 6), result.getExpiresOn());
         assertEquals(weekStartingOn, result.getCampaignWeekStart());
+        assertEquals(Instant.parse("2026-11-29T16:00:00Z"), result.getValidFrom());
+        assertEquals(Instant.parse("2026-12-06T16:00:00Z"), result.getExpiresAt());
         when(promoCodeRepository.findByCampaignWeekStart(weekStartingOn)).thenReturn(Optional.of(result));
         assertEquals(result, service.createWeeklyRecapCode(weekStartingOn));
         verify(promoCodeRepository).save(result);
+    }
+
+    @Test
+    void weeklyCodeCannotBeRedeemedBeforeEmailOrAtItsExpiryTime() {
+        PromoCode promoCode = promoCode(100, Integer.MAX_VALUE, 0);
+        promoCode.setCampaignWeekStart(LocalDate.of(2026, 11, 23));
+        promoCode.setValidFrom(Instant.parse("2026-11-29T16:00:00Z"));
+        promoCode.setExpiresAt(Instant.parse("2026-12-06T16:00:00Z"));
+        when(promoCodeRepository.findByCodeForUpdate("SP-TEST")).thenReturn(Optional.of(promoCode));
+
+        ResponseStatusException earlyException = assertThrows(ResponseStatusException.class,
+                () -> service.redeemCode("SP-TEST", "user@example.com"));
+        assertEquals(HttpStatus.GONE, earlyException.getStatusCode());
+
+        PromoCodeService expiredService = new PromoCodeService(
+                promoCodeRepository, redemptionRepository, userRepository, userStatsRepository,
+                Clock.fixed(Instant.parse("2026-12-06T16:00:00Z"), ZoneOffset.UTC));
+        ResponseStatusException expiredException = assertThrows(ResponseStatusException.class,
+                () -> expiredService.redeemCode("SP-TEST", "user@example.com"));
+        assertEquals(HttpStatus.GONE, expiredException.getStatusCode());
+        verifyNoInteractions(userRepository, userStatsRepository);
+    }
+
+    @Test
+    void deletesExpiredWeeklyCodeAndItsRedemptionHistory() {
+        PromoCode expired = promoCode(100, Integer.MAX_VALUE, 1);
+        expired.setCampaignWeekStart(LocalDate.of(2026, 11, 9));
+        when(promoCodeRepository.findWeeklyCodesForUpdate()).thenReturn(List.of(expired));
+
+        int deleted = service.deleteExpiredWeeklyRecapCodes();
+
+        assertEquals(1, deleted);
+        verify(redemptionRepository).deleteAllByPromoCodeId(expired.getId());
+        verify(promoCodeRepository).delete(expired);
     }
 
     @Test

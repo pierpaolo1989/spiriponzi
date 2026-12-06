@@ -1,6 +1,7 @@
 package com.soa.spiriponzi.service;
 
 import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -15,7 +16,9 @@ import com.soa.spiriponzi.repository.PromoCodeRedemptionRepository;
 import com.soa.spiriponzi.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.mockito.InOrder;
 
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verify;
@@ -24,7 +27,7 @@ import static org.mockito.Mockito.when;
 class WeeklyRecapEmailJobTest {
     private static final ZoneId ROME = ZoneId.of("Europe/Rome");
     private static final Clock CLOCK = Clock.fixed(
-            java.time.Instant.parse("2026-12-06T16:00:00Z"), ZoneOffset.UTC);
+            Instant.parse("2026-12-06T15:00:00Z"), ZoneOffset.UTC);
 
     @Test
     void preparesThisWeeksPromoCodeWhenApplicationStarts() {
@@ -43,6 +46,23 @@ class WeeklyRecapEmailJobTest {
 
         verify(promoCodeService).createWeeklyRecapCode(LocalDate.of(2026, 11, 30));
         verifyNoInteractions(emailService);
+    }
+
+    @Test
+    void preparesNextWeeksCodeIfApplicationStartsAfterTheScheduledEmail() {
+        PromoCodeService promoCodeService = mock(PromoCodeService.class);
+        WeeklyRecapEmailJob job = new WeeklyRecapEmailJob(
+                mock(ClaimRepository.class),
+                mock(PromoCodeRedemptionRepository.class),
+                mock(UserRepository.class),
+                promoCodeService,
+                mock(EmailService.class),
+                mock(UserService.class),
+                Clock.fixed(Instant.parse("2026-12-06T16:01:00Z"), ZoneOffset.UTC));
+
+        job.prepareWeeklyPromoCode();
+
+        verify(promoCodeService).createWeeklyRecapCode(LocalDate.of(2026, 12, 7));
     }
 
     @Test
@@ -78,6 +98,7 @@ class WeeklyRecapEmailJobTest {
 
         PromoCode promoCode = new PromoCode();
         promoCode.setCode("SP-WEEKLY");
+        promoCode.setExpiresAt(java.time.Instant.parse("2026-12-13T16:00:00Z"));
         when(promoCodeService.createWeeklyRecapCode(LocalDate.of(2026, 11, 30))).thenReturn(promoCode);
 
         WeeklyRecapEmailJob job = new WeeklyRecapEmailJob(
@@ -91,10 +112,13 @@ class WeeklyRecapEmailJobTest {
                 .withZoneSameInstant(ZoneId.systemDefault()).toLocalDateTime();
         LocalDateTime end = LocalDate.of(2026, 12, 6).atTime(LocalTime.of(17, 0)).atZone(ROME)
                 .withZoneSameInstant(ZoneId.systemDefault()).toLocalDateTime();
-        verify(claimRepository).findWeeklyPointsForEnabledUsers(start, end);
-        verify(redemptionRepository).findWeeklyRedeemedPointsForEnabledUsers(start, end);
+        InOrder weeklyRotation = inOrder(claimRepository, redemptionRepository, promoCodeService);
+        weeklyRotation.verify(claimRepository).findWeeklyPointsForEnabledUsers(start, end);
+        weeklyRotation.verify(redemptionRepository).findWeeklyRedeemedPointsForEnabledUsers(start, end);
+        weeklyRotation.verify(promoCodeService).deleteExpiredWeeklyRecapCodes();
+        weeklyRotation.verify(promoCodeService).createWeeklyRecapCode(LocalDate.of(2026, 11, 30));
         verify(emailService).sendWeeklyRecapEmail(
-                "confirmed@example.com", "2026-11-30", "175", "SP-WEEKLY",
+                "confirmed@example.com", "2026-11-30", "175", "SP-WEEKLY", "December 13, 2026 at 5:00 PM CET",
                 "https://www.spiriponzi.cloud/promotions",
                 "https://www.spiriponzi.cloud/affiliate/click/REF123");
     }

@@ -70,7 +70,7 @@
 						<div class="col-lg-6">
 							<div class="login-form-panel">
 								<div th:if="${param.error != null or loginError == true}" class="alert alert-danger text-center" role="alert">
-									Email or password is incorrect. Check your credentials and try again.
+									Email or password is incorrect.
 								</div>
 								<div th:if="${param.mfaEmailError != null}" class="alert alert-danger" role="alert">
 									Admin verification email could not be sent. Please check the mail configuration and try again.
