@@ -7,7 +7,6 @@ import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.List;
-import java.util.Optional;
 
 import com.soa.spiriponzi.model.PromoCode;
 import com.soa.spiriponzi.model.User;
@@ -18,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -25,6 +25,25 @@ class WeeklyRecapEmailJobTest {
     private static final ZoneId ROME = ZoneId.of("Europe/Rome");
     private static final Clock CLOCK = Clock.fixed(
             java.time.Instant.parse("2026-12-06T16:00:00Z"), ZoneOffset.UTC);
+
+    @Test
+    void preparesThisWeeksPromoCodeWhenApplicationStarts() {
+        PromoCodeService promoCodeService = mock(PromoCodeService.class);
+        EmailService emailService = mock(EmailService.class);
+        WeeklyRecapEmailJob job = new WeeklyRecapEmailJob(
+                mock(ClaimRepository.class),
+                mock(PromoCodeRedemptionRepository.class),
+                mock(UserRepository.class),
+                promoCodeService,
+                emailService,
+                mock(UserService.class),
+                CLOCK);
+
+        job.prepareWeeklyPromoCode();
+
+        verify(promoCodeService).createWeeklyRecapCode(LocalDate.of(2026, 11, 30));
+        verifyNoInteractions(emailService);
+    }
 
     @Test
     void sendsConfirmedUsersTheirWeeklyClaimAndPromoTotals() throws Exception {

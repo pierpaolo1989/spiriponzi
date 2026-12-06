@@ -12,10 +12,12 @@ import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.mail.MailException;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.web.util.UriComponentsBuilder;
+import org.springframework.context.event.EventListener;
 
 import com.soa.spiriponzi.model.PromoCode;
 import com.soa.spiriponzi.model.User;
@@ -46,10 +48,17 @@ public class WeeklyRecapEmailJob {
     @Value("${app.public-base-url:https://www.spiriponzi.cloud}")
     private String publicBaseUrl;
 
+    @EventListener(ApplicationReadyEvent.class)
+    public void prepareWeeklyPromoCode() {
+        LocalDate weekStartingOn = currentWeekStartingOn();
+        promoCodeService.createWeeklyRecapCode(weekStartingOn);
+        log.info("Weekly recap promo code prepared for week starting {}", weekStartingOn);
+    }
+
     @Scheduled(cron = "0 0 17 * * SUN", zone = "Europe/Rome")
     public void sendWeeklyRecaps() {
-        LocalDate sunday = LocalDate.now(clock.withZone(SCHEDULE_ZONE));
-        LocalDate weekStartingOn = sunday.with(DayOfWeek.MONDAY);
+        LocalDate weekStartingOn = currentWeekStartingOn();
+        LocalDate sunday = weekStartingOn.plusDays(6);
         LocalDateTime start = toServerLocalDateTime(weekStartingOn, LocalTime.MIDNIGHT);
         LocalDateTime end = toServerLocalDateTime(sunday, SEND_TIME);
         PromoCode promoCode = promoCodeService.createWeeklyRecapCode(weekStartingOn);
@@ -84,6 +93,10 @@ public class WeeklyRecapEmailJob {
         }
         log.info("Weekly recap for {} sent to {} confirmed users; {} emails failed",
                 weekStartingOn, sent, failed);
+    }
+
+    private LocalDate currentWeekStartingOn() {
+        return LocalDate.now(clock.withZone(SCHEDULE_ZONE)).with(DayOfWeek.MONDAY);
     }
 
     private Map<Long, Double> findWeeklyPoints(LocalDateTime start, LocalDateTime end) {
