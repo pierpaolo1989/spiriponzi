@@ -198,7 +198,7 @@ class AdminWithdrawalWebTest {
     }
 
     @Test
-    void surveyFooterHasNoAdSlot() throws Exception {
+    void surveyShowsAAdsBeforeFooterWithoutResizingProviderIframes() throws Exception {
         User user = User.builder().id(1L).email("test").userStats(UserStats.builder().build()).build();
         when(userService.findByEmail("test")).thenReturn(user);
 
@@ -206,8 +206,11 @@ class AdminWithdrawalWebTest {
                         .session(session("ROLE_USER")))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         int footer = survey.indexOf("<footer class=\"sticky-footer");
+        int ad = survey.indexOf("src=\"https://acceptable.a-ads.com/2462874/?size=Adaptive\"");
         assertTrue(footer >= 0);
-        assertFalse(survey.contains("survey-ad-container"));
+        assertTrue(ad >= 0 && ad < footer);
+        assertTrue(survey.contains("data-aa=\"2462874\""));
+        assertTrue(survey.contains(".survey-provider-card iframe {"));
         assertFalse(survey.contains("data-ad-slot=\"6698101758\""));
     }
 
