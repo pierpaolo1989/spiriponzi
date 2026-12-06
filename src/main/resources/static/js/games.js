@@ -9,6 +9,7 @@
 	const RUNNER_WIDTH = 960;
 	const RUNNER_HEIGHT = 360;
 	const RUNNER_GROUND = 300;
+	const RUNNER_STEP = 1 / 60;
 	const chartValues = [60];
 	const LEGACY_GAMES = {
 		'bubble-bubble': {
@@ -45,6 +46,8 @@
 	let runnerFrame = null;
 	let runnerState = null;
 	let lastRunnerActivityAt = 0;
+	let runnerBackground = null;
+	let runnerSprites = {};
 
 	const elements = {};
 
@@ -231,14 +234,152 @@
 		);
 	}
 
+	function createCryptoSprite(path, ticker, color) {
+		const sprite = document.createElement('canvas');
+		sprite.width = 36;
+		sprite.height = 36;
+		const context = sprite.getContext('2d');
+		const image = new Image();
+		const drawSprite = () => {
+			context.clearRect(0, 0, sprite.width, sprite.height);
+			const gradient = context.createLinearGradient(3, 3, 33, 33);
+			gradient.addColorStop(0, '#fff3ba');
+			gradient.addColorStop(1, color);
+			context.fillStyle = gradient;
+			context.beginPath();
+			context.arc(18, 18, 16, 0, Math.PI * 2);
+			context.fill();
+			context.strokeStyle = '#fff0a8';
+			context.lineWidth = 2;
+			context.stroke();
+			if (image.complete && image.naturalWidth) {
+				context.save();
+				context.beginPath();
+				context.arc(18, 18, 10, 0, Math.PI * 2);
+				context.clip();
+				context.drawImage(image, 8, 8, 20, 20);
+				context.restore();
+			} else {
+				context.fillStyle = '#fff';
+				context.font = 'bold 9px sans-serif';
+				context.textAlign = 'center';
+				context.textBaseline = 'middle';
+				context.fillText(ticker, 18, 18);
+			}
+		};
+		image.addEventListener('load', drawSprite, { once: true });
+		image.src = path;
+		drawSprite();
+		return sprite;
+	}
+
+	function createSpriponziSprite() {
+		const sprite = document.createElement('canvas');
+		sprite.width = 44;
+		sprite.height = 44;
+		const context = sprite.getContext('2d');
+		const image = new Image();
+		const drawSprite = () => {
+			context.clearRect(0, 0, sprite.width, sprite.height);
+			context.fillStyle = '#ffc857';
+			context.shadowColor = '#ff4fd8';
+			context.shadowBlur = 12;
+			context.beginPath();
+			context.arc(22, 22, 20, 0, Math.PI * 2);
+			context.fill();
+			context.shadowBlur = 0;
+			if (image.complete && image.naturalWidth) {
+				context.drawImage(image, 4, 4, 36, 36);
+			} else {
+				context.fillStyle = '#17203d';
+				context.font = 'bold 12px sans-serif';
+				context.textAlign = 'center';
+				context.textBaseline = 'middle';
+				context.fillText('SP', 22, 22);
+			}
+		};
+		image.addEventListener('load', drawSprite, { once: true });
+		image.src = '/img/spiriponzi-mark.svg';
+		drawSprite();
+		return sprite;
+	}
+
+	function createRunnerBackground() {
+		const background = document.createElement('canvas');
+		background.width = RUNNER_WIDTH;
+		background.height = RUNNER_HEIGHT;
+		const context = background.getContext('2d');
+		const sky = context.createLinearGradient(0, 0, 0, RUNNER_HEIGHT);
+		sky.addColorStop(0, '#090b25');
+		sky.addColorStop(0.62, '#211044');
+		sky.addColorStop(1, '#38134f');
+		context.fillStyle = sky;
+		context.fillRect(0, 0, RUNNER_WIDTH, RUNNER_HEIGHT);
+
+		let seed = 316361;
+		const random = () => {
+			seed = (seed * 16807) % 2147483647;
+			return (seed - 1) / 2147483646;
+		};
+		for (let index = 0; index < 85; index++) {
+			const x = random() * RUNNER_WIDTH;
+			const y = random() * 185;
+			context.fillStyle = index % 4 === 0 ? '#ff73d1' : '#9df8ff';
+			context.globalAlpha = 0.3 + random() * 0.7;
+			context.fillRect(x, y, index % 5 === 0 ? 2 : 1, index % 5 === 0 ? 2 : 1);
+		}
+		context.globalAlpha = 1;
+
+		const sun = context.createLinearGradient(0, 74, 0, 224);
+		sun.addColorStop(0, '#ff7bce');
+		sun.addColorStop(1, '#fc5d7d');
+		context.fillStyle = sun;
+		context.beginPath();
+		context.arc(754, 147, 72, Math.PI, 0);
+		context.lineTo(826, 147);
+		context.arc(754, 147, 72, 0, Math.PI);
+		context.fill();
+		context.fillStyle = '#291044';
+		for (let y = 158; y < 221; y += 14) {
+			context.fillRect(675, y, 158, y < 186 ? 4 : 7);
+		}
+
+		const buildingColors = ['#111633', '#171336', '#131b3d'];
+		for (let x = -8; x < RUNNER_WIDTH; ) {
+			const width = 38 + Math.floor(random() * 48);
+			const height = 50 + Math.floor(random() * 90);
+			const top = RUNNER_GROUND - height;
+			context.fillStyle = buildingColors[Math.floor(random() * buildingColors.length)];
+			context.fillRect(x, top, width, height);
+			context.fillStyle = random() > 0.5 ? 'rgba(86, 244, 255, 0.72)' : 'rgba(255, 83, 203, 0.72)';
+			for (let windowY = top + 10; windowY < RUNNER_GROUND - 8; windowY += 17) {
+				for (let windowX = x + 7; windowX < x + width - 5; windowX += 14) {
+					if (random() > 0.38) {
+						context.fillRect(windowX, windowY, 5, 7);
+					}
+				}
+			}
+			context.fillStyle = 'rgba(86, 244, 255, 0.42)';
+			context.fillRect(x, top, 2, height);
+			x += width + 5;
+		}
+		context.fillStyle = 'rgba(255, 71, 190, 0.45)';
+		context.fillRect(0, RUNNER_GROUND - 1, RUNNER_WIDTH, 2);
+		context.fillStyle = 'rgba(88, 245, 255, 0.28)';
+		context.fillRect(0, RUNNER_GROUND + 1, RUNNER_WIDTH, 2);
+		runnerBackground = background;
+	}
+
 	function createRunnerState() {
 		return {
 			elapsed: 0,
 			distance: 0,
 			coins: 0,
+			spriponziCoins: 0,
 			speed: 270,
 			nextObstacle: 1.4,
 			nextCoins: 0.8,
+			accumulator: 0,
 			objects: [],
 			gameOver: false,
 			backgroundOffset: 0,
@@ -274,11 +415,14 @@
 
 	function updateRunner(delta) {
 		const state = runnerState;
+		if (state.gameOver) {
+			return;
+		}
 		const player = state.player;
 		state.elapsed += delta;
 		state.speed = Math.min(440, 270 + state.elapsed * 2);
 		state.distance += state.speed * delta / 50;
-		state.backgroundOffset = (state.backgroundOffset + state.speed * delta * 0.2) % RUNNER_WIDTH;
+		state.backgroundOffset = (state.backgroundOffset + state.speed * delta) % 86;
 
 		if (player.onGround) {
 			if (player.slideUntil <= state.elapsed) {
@@ -310,13 +454,17 @@
 
 		state.nextCoins -= delta;
 		if (state.nextCoins <= 0) {
+			const spriponziIndex = Math.random() < 0.07 ? 2 : -1;
+			const cryptoTypes = ['btc', 'eth', 'usdt'];
 			for (let index = 0; index < 5; index++) {
+				const spriponziCoin = index === spriponziIndex;
 				state.objects.push({
-					kind: 'coin',
+					kind: spriponziCoin ? 'spriponzi' : 'coin',
+					type: cryptoTypes[Math.floor(Math.random() * cryptoTypes.length)],
 					x: RUNNER_WIDTH + index * 36,
-					y: 207 + Math.sin(index * 0.8) * 28,
-					width: 22,
-					height: 22
+					y: spriponziCoin ? 165 : 207 + Math.sin(index * 0.8) * 28,
+					width: spriponziCoin ? 36 : 28,
+					height: spriponziCoin ? 36 : 28
 				});
 			}
 			state.nextCoins = 1.2 + Math.random() * 0.7;
@@ -325,14 +473,25 @@
 		const bounds = runnerPlayerBounds();
 		state.objects = state.objects.filter(object => {
 			object.x -= state.speed * delta;
-			if (object.kind === 'coin') {
-				const coinBounds = { x: object.x - 3, y: object.y - 3, width: 28, height: 28 };
+			if (object.kind !== 'obstacle') {
+				const coinBounds = {
+					x: object.x - 2,
+					y: object.y - 2,
+					width: object.width + 4,
+					height: object.height + 4
+				};
 				if (overlaps(bounds, coinBounds)) {
-					state.coins += 1;
+					if (object.kind === 'spriponzi') {
+						state.spriponziCoins += 1;
+						elements.runnerBrandScore.textContent = String(state.spriponziCoins);
+						elements.runnerMessage.textContent = 'Rare find! You collected a Spriponzi Coin.';
+					} else {
+						state.coins += 1;
+					}
 					elements.runnerCoinScore.textContent = String(state.coins);
 					return false;
 				}
-				return object.x > -30;
+				return object.x + object.width > -30;
 			}
 			if (overlaps(bounds, object)) {
 				state.gameOver = true;
@@ -349,6 +508,34 @@
 		}
 	}
 
+	function drawCyberpunkGround(context, state) {
+		context.fillStyle = '#090b20';
+		context.fillRect(0, RUNNER_GROUND, RUNNER_WIDTH, RUNNER_HEIGHT - RUNNER_GROUND);
+		context.save();
+		context.beginPath();
+		context.rect(0, RUNNER_GROUND, RUNNER_WIDTH, RUNNER_HEIGHT - RUNNER_GROUND);
+		context.clip();
+		context.strokeStyle = 'rgba(72, 232, 255, 0.55)';
+		context.lineWidth = 1;
+		for (let row = 1; row <= 5; row++) {
+			const y = RUNNER_GROUND + row * row * 2.4;
+			context.beginPath();
+			context.moveTo(0, y);
+			context.lineTo(RUNNER_WIDTH, y);
+			context.stroke();
+		}
+		const offset = state.backgroundOffset;
+		for (let x = -86 - offset; x <= RUNNER_WIDTH + 86; x += 86) {
+			context.beginPath();
+			context.moveTo(RUNNER_WIDTH / 2 + (x - RUNNER_WIDTH / 2) * 0.12, RUNNER_GROUND);
+			context.lineTo(x, RUNNER_HEIGHT);
+			context.stroke();
+		}
+		context.restore();
+		context.fillStyle = 'rgba(255, 75, 211, 0.8)';
+		context.fillRect(0, RUNNER_GROUND, RUNNER_WIDTH, 2);
+	}
+
 	function drawRunner() {
 		const context = elements.runnerContext;
 		const state = runnerState;
@@ -356,58 +543,37 @@
 			return;
 		}
 
-		const sky = context.createLinearGradient(0, 0, 0, RUNNER_HEIGHT);
-		sky.addColorStop(0, '#9de3ff');
-		sky.addColorStop(1, '#f4fcff');
-		context.fillStyle = sky;
-		context.fillRect(0, 0, RUNNER_WIDTH, RUNNER_HEIGHT);
-
-		context.fillStyle = 'rgba(255, 255, 255, 0.82)';
-		[130, 410, 720].forEach((baseX, index) => {
-			const x = (baseX - state.backgroundOffset * (0.25 + index * 0.08) + RUNNER_WIDTH * 2)
-				% (RUNNER_WIDTH + 160) - 80;
-			context.beginPath();
-			context.arc(x, 78 + index * 16, 22, 0, Math.PI * 2);
-			context.arc(x + 24, 70 + index * 16, 30, 0, Math.PI * 2);
-			context.arc(x + 54, 82 + index * 16, 20, 0, Math.PI * 2);
-			context.fill();
-		});
-
-		context.fillStyle = '#9bd7a6';
-		context.beginPath();
-		context.moveTo(0, RUNNER_GROUND);
-		context.quadraticCurveTo(170, 212, 360, RUNNER_GROUND);
-		context.quadraticCurveTo(610, 205, RUNNER_WIDTH, RUNNER_GROUND);
-		context.closePath();
-		context.fill();
-		context.fillStyle = '#62bd75';
-		context.fillRect(0, RUNNER_GROUND, RUNNER_WIDTH, RUNNER_HEIGHT - RUNNER_GROUND);
-		context.fillStyle = 'rgba(255, 255, 255, 0.48)';
-		for (let x = -(state.backgroundOffset % 70); x < RUNNER_WIDTH; x += 70) {
-			context.fillRect(x, RUNNER_GROUND + 27, 34, 4);
+		if (runnerBackground) {
+			context.drawImage(runnerBackground, 0, 0);
 		}
-
+		drawCyberpunkGround(context, state);
 		state.objects.forEach(object => {
-			if (object.kind === 'coin') {
-				context.fillStyle = '#f6b91a';
-				context.beginPath();
-				context.arc(object.x + 11, object.y + 11, 11, 0, Math.PI * 2);
-				context.fill();
-				context.strokeStyle = '#fff1a8';
-				context.lineWidth = 3;
-				context.beginPath();
-				context.arc(object.x + 11, object.y + 11, 6, 0, Math.PI * 2);
-				context.stroke();
+			if (object.kind === 'coin' || object.kind === 'spriponzi') {
+				const sprite = object.kind === 'spriponzi'
+					? runnerSprites.spriponzi
+					: runnerSprites[object.type];
+				if (object.kind === 'spriponzi') {
+					context.shadowColor = '#ff4fd8';
+					context.shadowBlur = 14;
+				}
+				context.drawImage(sprite, object.x, object.y, object.width, object.height);
+				context.shadowBlur = 0;
 			} else if (object.type === 'branch') {
-				context.fillStyle = '#754c24';
+				context.fillStyle = '#a243a7';
+				context.shadowColor = '#ff4fd8';
+				context.shadowBlur = 9;
 				context.fillRect(object.x, object.y, object.width, object.height);
-				context.fillStyle = '#4f8d4c';
+				context.shadowBlur = 0;
+				context.fillStyle = '#55f4ff';
 				context.fillRect(object.x + 13, object.y - 8, 24, 10);
 				context.fillRect(object.x + 49, object.y - 8, 16, 10);
 			} else {
-				context.fillStyle = '#d87946';
+				context.fillStyle = '#21264a';
+				context.shadowColor = '#55f4ff';
+				context.shadowBlur = 8;
 				context.fillRect(object.x, object.y, object.width, object.height);
-				context.strokeStyle = '#9d4e30';
+				context.shadowBlur = 0;
+				context.strokeStyle = '#55f4ff';
 				context.lineWidth = 3;
 				context.strokeRect(object.x + 5, object.y + 5, object.width - 10, object.height - 10);
 				context.beginPath();
@@ -486,17 +652,24 @@
 			runnerFrame = null;
 			return;
 		}
-		const delta = Math.min(Math.max((timestamp - runnerState.lastFrame) / 1000, 0), 0.04);
+		const delta = Math.min(Math.max((timestamp - runnerState.lastFrame) / 1000, 0), 0.1);
 		runnerState.lastFrame = timestamp;
-		updateRunner(delta);
+		runnerState.accumulator += delta;
+		while (runnerState.accumulator >= RUNNER_STEP) {
+			updateRunner(RUNNER_STEP);
+			runnerState.accumulator -= RUNNER_STEP;
+		}
 		drawRunner();
-		runnerFrame = window.requestAnimationFrame(animateRunner);
+		runnerFrame = runnerState.gameOver
+			? null
+			: window.requestAnimationFrame(animateRunner);
 	}
 
 	function resetRunner() {
 		runnerState = createRunnerState();
 		runnerState.lastFrame = performance.now();
 		elements.runnerCoinScore.textContent = '0';
+		elements.runnerBrandScore.textContent = '0';
 		elements.runnerDistance.textContent = '0 m';
 		elements.runnerMessage.textContent =
 			'Use the arrow keys or buttons to dodge obstacles and collect coins.';
@@ -758,8 +931,16 @@
 		elements.runnerCanvas = document.getElementById('coinRunnerCanvas');
 		elements.runnerContext = elements.runnerCanvas.getContext('2d');
 		elements.runnerCoinScore = document.getElementById('runnerCoinScore');
+		elements.runnerBrandScore = document.getElementById('runnerBrandScore');
 		elements.runnerDistance = document.getElementById('runnerDistance');
 		elements.runnerMessage = document.getElementById('runnerMessage');
+		runnerSprites = {
+			btc: createCryptoSprite('/img/bitcoin-btc-logo.png', 'BTC', '#f7931a'),
+			eth: createCryptoSprite('/img/ethereum-eth-logo.png', 'ETH', '#627eea'),
+			usdt: createCryptoSprite('/img/tether-usdt-logo.png', 'USDT', '#26a17b'),
+			spriponzi: createSpriponziSprite()
+		};
+		createRunnerBackground();
 		elements.marketLabel = document.getElementById('marketLabel');
 		elements.marketAsset = document.getElementById('marketAsset');
 		elements.marketPrice = document.getElementById('marketPrice');

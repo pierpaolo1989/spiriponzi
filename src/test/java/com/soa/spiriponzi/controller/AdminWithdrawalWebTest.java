@@ -589,6 +589,8 @@ class AdminWithdrawalWebTest {
         assertTrue(html.contains("data-game-mode=\"runner\""));
         assertTrue(html.contains("id=\"coinRunnerCanvas\""));
         assertTrue(html.contains("id=\"runnerJumpButton\""));
+        assertTrue(html.contains("id=\"runnerBrandScore\""));
+        assertTrue(html.contains("/img/spiriponzi-mark.svg"));
         assertTrue(html.contains("id=\"gamePauseButton\""));
         assertTrue(html.contains("id=\"gameProgressBar\""));
         assertTrue(html.contains("id=\"marketGame\""));
