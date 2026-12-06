@@ -4,6 +4,7 @@ import com.soa.spiriponzi.config.GoogleOAuthConfig;
 import com.soa.spiriponzi.config.SecurityConfig;
 import com.soa.spiriponzi.security.GoogleOidcUserService;
 import com.soa.spiriponzi.service.OfferwallService;
+import com.soa.spiriponzi.service.TheoremReachCallbackService;
 import com.soa.spiriponzi.service.UserService;
 import com.soa.spiriponzi.service.WithdrawService;
 import org.junit.jupiter.api.Test;
@@ -35,6 +36,7 @@ class GoogleAuthWebTest {
     @MockBean private UserService users;
     @MockBean private WithdrawService withdrawals;
     @MockBean private OfferwallService offerwall;
+    @MockBean private TheoremReachCallbackService theoremReachCallback;
 
     @Test
     void registrationRequiresCsrfTermsAndValidReferral() throws Exception {
@@ -72,6 +74,26 @@ class GoogleAuthWebTest {
         assertEquals("https://example.com/login/oauth2/code/google",
                 org.springframework.web.util.UriComponentsBuilder.fromUriString(location).build()
                         .getQueryParams().getFirst("redirect_uri"));
+    }
+
+    @Test
+    void loginShowsErrorsForBlankFlagsAndExplainsGoogleRegistration() throws Exception {
+        mvc.perform(post("/login").servletPath("/login")
+                        .param("username", "missing@example.com").param("password", "incorrect"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login?error"));
+
+        mvc.perform(get("/login").servletPath("/login").param("error", ""))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Email or password is incorrect")))
+                .andExpect(content().string(containsString("id=\"loginForm\"")))
+                .andExpect(content().string(containsString("autocomplete=\"current-password\"")))
+                .andExpect(content().string(containsString("Signing in...")));
+
+        mvc.perform(get("/login").servletPath("/login").param("googleError", ""))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("choose Join us")))
+                .andExpect(content().string(containsString("activate your account from the email")));
     }
 
     @Test

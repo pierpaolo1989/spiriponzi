@@ -69,52 +69,57 @@
 						</div>
 						<div class="col-lg-6">
 							<div class="login-form-panel">
-								<div th:if="${param.error}">
-									<div class="alert alert-danger text-center">No user found with such credentials</div>
+								<div th:if="${param.error != null}" class="alert alert-danger text-center" role="alert">
+									Email or password is incorrect. Check your credentials and try again.
 								</div>
-								<div th:if="${param.mfaEmailError}" class="alert alert-danger" role="alert">
+								<div th:if="${param.mfaEmailError != null}" class="alert alert-danger" role="alert">
 									Admin verification email could not be sent. Please check the mail configuration and try again.
 								</div>
-								<div th:if="${param.mfaExpired}" class="alert alert-warning" role="alert">
+								<div th:if="${param.mfaExpired != null}" class="alert alert-warning" role="alert">
 									The admin verification code expired or was used too many times. Sign in again to request a new code.
 								</div>
-								<div th:if="${param.unverified}" class="alert alert-warning" role="alert">
+								<div th:if="${param.unverified != null}" class="alert alert-warning" role="alert">
 									Activate your account using the link sent to your email before signing in.
 									You can request another activation email below.
 								</div>
-								<div th:if="${param.activated}" class="alert alert-success" role="status">
+								<div th:if="${param.activated != null}" class="alert alert-success" role="status">
 									Your account is active. You can now sign in.
 								</div>
-								<div th:if="${param.activationSent}" class="alert alert-info" role="status">
+								<div th:if="${param.activationSent != null}" class="alert alert-info" role="status">
 									If your account is awaiting activation, a new link will be sent when available. Check your inbox.
 								</div>
-								<div th:if="${param.activationError}" class="alert alert-danger" role="alert">
+								<div th:if="${param.activationError != null}" class="alert alert-danger" role="alert">
 									This activation link is invalid or expired. Request a new one below.
 								</div>
-								<div th:if="${param.googleError}" class="alert alert-danger" role="alert">
-									Google sign-in failed. New users should register with Google first. Existing password accounts
-									cannot be linked to Google; please sign in with your password.
+								<div th:if="${param.googleError != null}" class="alert alert-danger" role="alert">
+									Google could not complete sign-in. If you are new, choose Join us and then Continue with Google,
+									accept the terms, and activate your account from the email we send. Existing email/password accounts
+									cannot be linked to Google automatically; sign in with your password.
 								</div>
 								<div class="text-center">
 									<h2 class="h4 text-gray-900 font-weight-bold mb-2">Welcome back</h2>
 									<p class="text-muted mb-4">Sign in to continue your Spiriponzi journey.</p>
-									<div th:if="${param.passwordReset}" class="alert alert-success">
+									<div th:if="${param.passwordReset != null}" class="alert alert-success" role="status">
 										Your password has been updated. You can now sign in.
 									</div>
 								</div>
-								<form method="post" th:action="@{/login}" class="form-horizontal" role="form">
+								<form id="loginForm" method="post" th:action="@{/login}" class="form-horizontal" role="form">
 									<div class="mb-3">
 										<label for="username" class="control-label">Email *</label>
-										<input type="text" id="username" name="username" class="form-control" placeholder="Email" />
+										<input type="email" id="username" name="username" class="form-control"
+											placeholder="Email" autocomplete="username" required />
 									</div>
 
 									<div class="mb-3">
 										<label for="password" class="control-label">Password *</label>
-										<input type="password" id="password" name="password" class="form-control" placeholder="Password" />
+										<input type="password" id="password" name="password" class="form-control"
+											placeholder="Password" autocomplete="current-password" required />
 									</div>
 
 									<div class="mb-3">
-										<button type="submit" class="btn btn-primary btn-block login-submit">Sign in</button>
+										<button id="loginSubmit" type="submit" class="btn btn-primary btn-block login-submit">
+											<span id="loginSubmitLabel" aria-live="polite">Sign in</span>
+										</button>
 									</div>
 								</form>
 								<form th:if="${param.unverified != null or param.activationError != null}" method="post"
@@ -131,6 +136,9 @@
 								<a th:if="${googleEnabled}" th:href="@{/auth/google/login}" class="btn btn-outline-primary btn-block mb-3">
 									<i class="fab fa-google mr-2" aria-hidden="true"></i>Sign in with Google
 								</a>
+								<p th:if="${googleEnabled}" class="small text-muted text-center">
+									New to Spiriponzi? Choose Join us first to register with Google and accept the terms.
+								</p>
 								<div class="login-secondary-links">
 									<a class="small" th:href="@{/recover-password}">Forgot password?</a>
 								</div>
@@ -159,6 +167,13 @@
 </footer>
 
 <!-- Scripts -->
+<script>
+	document.getElementById('loginForm').addEventListener('submit', () => {
+		const submitButton = document.getElementById('loginSubmit');
+		document.getElementById('loginSubmitLabel').textContent = 'Signing in...';
+		submitButton.disabled = true;
+	});
+</script>
 <script th:src="@{vendor/jquery/jquery.min.js}"></script>
 <script th:src="@{vendor/jquery-easing/jquery.easing.min.js}"></script>
 <script th:src="@{js/sb-admin-2.min.js}"></script>

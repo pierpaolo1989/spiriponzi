@@ -378,6 +378,9 @@ class AdminWithdrawalWebTest {
         assertTrue(html.contains("Gestisci prelievi"));
         assertTrue(html.contains("Servizi Render"));
         assertTrue(html.contains("/admin/render/services"));
+        assertTrue(html.contains("Web Analytics for spiriponzi.cloud"));
+        assertTrue(html.contains("console Cloudflare completa"));
+        assertTrue(html.contains("Account Analytics: Read"));
         assertTrue(html.contains("id=\"sidebarToggle\""));
         assertTrue(html.contains("id=\"sidebarToggleTop\""));
         assertTrue(html.contains("th:action=\"/logout\"") || html.contains("action=\"/logout\""));

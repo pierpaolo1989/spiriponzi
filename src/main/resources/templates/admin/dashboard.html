@@ -405,8 +405,8 @@
 				<section class="card shadow mb-4 admin-table-card admin-render-card" aria-labelledby="cloudflare-heading">
 					<div class="card-header">
 						<div>
-							<h2 id="cloudflare-heading" class="h6 m-0 font-weight-bold text-primary">Cloudflare Web Analytics</h2>
-							<p class="small text-muted mb-0 mt-1">Pagine, pubblico e provenienza degli ultimi 30 giorni.</p>
+							<h2 id="cloudflare-heading" class="h6 m-0 font-weight-bold text-primary">Web Analytics for spiriponzi.cloud</h2>
+							<p class="small text-muted mb-0 mt-1">Riepilogo degli ultimi 30 giorni tramite API Cloudflare.</p>
 						</div>
 						<button class="btn btn-sm btn-outline-primary" type="button" id="cloudflare-refresh">
 							<i class="fas fa-sync-alt mr-1" aria-hidden="true"></i>Aggiorna
@@ -414,12 +414,16 @@
 					</div>
 					<div class="card-body">
 						<div class="d-flex flex-wrap justify-content-between align-items-start mb-3">
-							<p id="cloudflare-status" class="small text-muted admin-render-intro mb-2" role="status" aria-live="polite"
+							<p id="cloudflare-status" class="alert alert-info py-2 mb-2 admin-render-intro" role="status" aria-live="polite"
 								th:data-url="@{/admin/cloudflare/analytics}">Caricamento analytics Cloudflare...</p>
 							<a class="small" href="https://dash.cloudflare.com/" target="_blank" rel="noopener noreferrer">
-								Apri Cloudflare <i class="fas fa-external-link-alt ml-1" aria-hidden="true"></i>
+								Apri dashboard Cloudflare <i class="fas fa-external-link-alt ml-1" aria-hidden="true"></i>
 							</a>
 						</div>
+						<p class="small text-muted">
+							La console Cloudflare completa richiede l’accesso a Cloudflare e non è incorporabile qui.
+							Questa pagina mostra i dati aggregati tramite API.
+						</p>
 						<div class="h5 mb-3">
 							<span id="cloudflare-page-loads">—</span>
 							<span class="small text-muted font-weight-normal">visualizzazioni pagina</span>
@@ -536,6 +540,13 @@
 			if (!Array.isArray(entries)) {
 				throw new Error('Dati analytics non validi');
 			}
+			if (entries.length === 0) {
+				const empty = document.createElement('li');
+				empty.className = 'small text-muted';
+				empty.textContent = 'Nessun dato disponibile nel periodo';
+				list.appendChild(empty);
+				return;
+			}
 			for (const entry of entries) {
 				if (typeof entry.value !== 'string' || !Number.isSafeInteger(entry.pageLoads) || entry.pageLoads < 0) {
 					throw new Error('Dimensione analytics non valida');
@@ -558,14 +569,22 @@
 			dimensions.forEach(({ list }) => list.replaceChildren());
 			total.textContent = '—';
 			status.textContent = 'Caricamento analytics Cloudflare...';
+			status.className = 'alert alert-info py-2 mb-2 admin-render-intro';
 			try {
 				const response = await fetch(status.dataset.url, { cache: 'no-store' });
 				if (response.status === 503) {
+					status.className = 'alert alert-warning py-2 mb-2 admin-render-intro';
 					status.textContent = 'Analytics non configurate: imposta CLOUDFLARE_ANALYTICS_API_TOKEN, CLOUDFLARE_ACCOUNT_ID e CLOUDFLARE_WEB_ANALYTICS_TOKEN su Render.';
 					return;
 				}
 				if (!response.ok) {
 					throw new Error(`HTTP ${response.status}`);
+				}
+				if (response.redirected) {
+					throw new Error('Sessione admin scaduta: accedi di nuovo e ricarica la pagina.');
+				}
+				if (!(response.headers.get('content-type') || '').includes('json')) {
+					throw new Error('Il server non ha restituito dati JSON; verifica la sessione e i log applicativi.');
 				}
 				const analytics = await response.json();
 				if (!Number.isSafeInteger(analytics.pageLoads) || !Array.isArray(analytics.daily)) {
@@ -593,12 +612,18 @@
 				for (const { list, property } of dimensions) {
 					renderDimensionList(list, analytics[property], numberFormat);
 				}
-				status.textContent = analytics.pageLoads === 0
-					? 'Cloudflare non ha restituito visualizzazioni negli ultimi 30 giorni. Se ti aspettavi visite, verifica che CLOUDFLARE_WEB_ANALYTICS_TOKEN corrisponda al site token del beacon attivo.'
-					: `Ultimi 30 giorni · aggiornato alle ${new Date().toLocaleTimeString('it-IT')}.`;
+				if (analytics.pageLoads === 0) {
+					status.className = 'alert alert-warning py-2 mb-2 admin-render-intro';
+					status.textContent = 'Cloudflare non ha restituito visualizzazioni negli ultimi 30 giorni. Verifica che il site token corrisponda al beacon attivo.';
+				} else {
+					status.className = 'alert alert-success py-2 mb-2 admin-render-intro';
+					status.textContent = `Ultimi 30 giorni · aggiornato alle ${new Date().toLocaleTimeString('it-IT')}.`;
+				}
 			} catch (error) {
 				console.error('Impossibile caricare Cloudflare Web Analytics:', error);
-				status.textContent = 'Impossibile caricare i dati. Verifica token API, account ID, site token e permessi Cloudflare.';
+				status.className = 'alert alert-danger py-2 mb-2 admin-render-intro';
+				const detail = error instanceof Error ? error.message : 'errore non specificato';
+				status.textContent = `Impossibile caricare Cloudflare Web Analytics (${detail}). Verifica token API, account ID, site token e permesso Account Analytics: Read.`;
 			} finally {
 				button.disabled = false;
 			}

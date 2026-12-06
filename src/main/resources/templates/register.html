@@ -64,20 +64,20 @@
 				</div>
 				<div class="col-lg-7">
 					<div class="registration-form-panel">
-						<div th:if="${param.success}">
+						<div th:if="${param.success != null}">
 							<div class="alert alert-info" role="status">
 								Registration successful. Check your email and activate your account before signing in.
 								Referral rewards are credited after activation.
 							</div>
 						</div>
-						<div th:if="${param.googleActivation}" class="alert alert-info" role="status">
+						<div th:if="${param.googleActivation != null}" class="alert alert-info" role="status">
 							Google registration successful. We sent an activation link to your Google email address.
 							Open that email and confirm your account before signing in.
 						</div>
-						<div th:if="${param.googleTerms}" class="alert alert-danger" role="alert">
+						<div th:if="${param.googleTerms != null}" class="alert alert-danger" role="alert">
 							Please accept the terms before registering with Google.
 						</div>
-						<div th:if="${param.googleReferral}" class="alert alert-danger" role="alert">
+						<div th:if="${param.googleReferral != null}" class="alert alert-danger" role="alert">
 							Referral code is not valid.
 						</div>
 						<div class="text-center">
