@@ -169,6 +169,10 @@
 	min-width: 100px;
 }
 
+#runnerSlideButton {
+	touch-action: none;
+}
+
 html[data-theme="dark"] .market-game {
 	border-color: #4b5563;
 }

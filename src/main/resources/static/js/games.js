@@ -48,6 +48,7 @@
 	let lastRunnerActivityAt = 0;
 	let runnerBackground = null;
 	let runnerSprites = {};
+	let runnerSlideHeld = false;
 
 	const elements = {};
 
@@ -396,7 +397,7 @@
 
 	function runnerPlayerBounds() {
 		const player = runnerState.player;
-		const sliding = player.onGround && player.slideUntil > runnerState.elapsed;
+		const sliding = player.onGround && (runnerSlideHeld || player.slideUntil > runnerState.elapsed);
 		const height = sliding ? 28 : 52;
 		return {
 			x: player.x + 5,
@@ -483,6 +484,7 @@
 				if (overlaps(bounds, coinBounds)) {
 					if (object.kind === 'spriponzi') {
 						state.spriponziCoins += 1;
+						state.coins += 1;
 						elements.runnerBrandScore.textContent = String(state.spriponziCoins);
 						elements.runnerMessage.textContent = 'Rare find! You collected a Spriponzi Coin.';
 					} else {
@@ -587,7 +589,7 @@
 
 		const bounds = runnerPlayerBounds();
 		const player = state.player;
-		const sliding = player.onGround && player.slideUntil > state.elapsed;
+		const sliding = player.onGround && (runnerSlideHeld || player.slideUntil > state.elapsed);
 		const stride = Math.sin(state.elapsed * 18) * 7;
 		context.fillStyle = 'rgba(39, 67, 87, 0.18)';
 		context.beginPath();
@@ -658,6 +660,9 @@
 		while (runnerState.accumulator >= RUNNER_STEP) {
 			updateRunner(RUNNER_STEP);
 			runnerState.accumulator -= RUNNER_STEP;
+		}
+		if (runnerSlideHeld && Date.now() - lastRunnerActivityAt >= 5200) {
+			recordRunnerActivity('down');
 		}
 		drawRunner();
 		runnerFrame = runnerState.gameOver
@@ -748,6 +753,7 @@
 
 	function deactivateActiveGameUi() {
 		gameMode = null;
+		runnerSlideHeld = false;
 		clearInterval(roundTimer);
 		clearTimeout(roundTimeout);
 		roundTimer = null;
@@ -967,7 +973,23 @@
 			button.addEventListener('click', () => finishRound(button.dataset.direction));
 		});
 		document.getElementById('runnerJumpButton').addEventListener('click', () => runnerAction('up'));
-		document.getElementById('runnerSlideButton').addEventListener('click', () => runnerAction('down'));
+		const runnerSlideButton = document.getElementById('runnerSlideButton');
+		runnerSlideButton.addEventListener('pointerdown', event => {
+			event.preventDefault();
+			runnerSlideHeld = true;
+			runnerSlideButton.setPointerCapture(event.pointerId);
+			runnerAction('down');
+		});
+		['pointerup', 'pointercancel', 'lostpointercapture'].forEach(eventName => {
+			runnerSlideButton.addEventListener(eventName, () => {
+				runnerSlideHeld = false;
+			});
+		});
+		runnerSlideButton.addEventListener('click', event => {
+			if (event.detail === 0) {
+				runnerAction('down');
+			}
+		});
 		elements.claimButton.addEventListener('click', claimReward);
 		document.getElementById('gamePauseButton').addEventListener('click', () => stopActiveGame());
 		document.getElementById('runnerPauseButton').addEventListener('click', () => stopActiveGame());
@@ -976,22 +998,38 @@
 		startDefaultClassicGame();
 
 		document.addEventListener('keydown', event => {
-			if (gameMode !== 'runner' || event.repeat) {
+			if (gameMode !== 'runner') {
 				return;
 			}
-			if (event.target instanceof HTMLElement
-					&& (event.target.isContentEditable
-						|| /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)
-						|| event.target.closest('.runner-controls button'))) {
+			const target = event.target instanceof HTMLElement ? event.target : null;
+			if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) {
+				return;
+			}
+			if (event.key === 'ArrowDown') {
+				event.preventDefault();
+				if (!runnerSlideHeld) {
+					runnerSlideHeld = true;
+					runnerAction('down');
+				} else if (event.repeat && Date.now() - lastRunnerActivityAt >= 5200) {
+					recordRunnerActivity('down');
+				}
 				return;
 			}
 			if (event.code === 'Space' || event.key === 'ArrowUp') {
 				event.preventDefault();
-				runnerAction('up');
-			} else if (event.key === 'ArrowDown') {
-				event.preventDefault();
-				runnerAction('down');
+				if (!event.repeat) {
+					runnerAction('up');
+				}
 			}
+		});
+		document.addEventListener('keyup', event => {
+			if (gameMode === 'runner' && event.key === 'ArrowDown') {
+				event.preventDefault();
+				runnerSlideHeld = false;
+			}
+		});
+		window.addEventListener('blur', () => {
+			runnerSlideHeld = false;
 		});
 		window.addEventListener('resize', () => {
 			if (gameMode === 'runner') {
