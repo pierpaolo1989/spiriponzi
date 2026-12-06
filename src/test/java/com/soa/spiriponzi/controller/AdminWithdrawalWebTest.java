@@ -45,6 +45,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -568,7 +569,7 @@ class AdminWithdrawalWebTest {
     }
 
     @Test
-    void gamesPageRendersOneInteractiveMarketGameAndActivePlayReward() throws Exception {
+    void gamesPageRendersActiveGamesRunnerAndAdvertisements() throws Exception {
         User user = User.builder().email("test").userStats(UserStats.builder().build()).build();
         when(userService.findByEmail("test")).thenReturn(user);
         MvcResult page = mvc.perform(get("/games").servletPath("/games").session(session("ROLE_USER")))
@@ -579,11 +580,15 @@ class AdminWithdrawalWebTest {
         int claimableSection = html.indexOf("id=\"gameHubTitle\"");
         assertTrue(claim >= 0);
         assertTrue(arcadeSection >= 0 && arcadeSection < claimableSection);
-        assertTrue(html.contains("https://acceptable.a-ads.com/2462874/?size=Adaptive"));
-        assertTrue(html.contains("Market Moves"));
+        String adUrl = "https://acceptable.a-ads.com/2462874/?size=Adaptive";
+        assertEquals(2, html.split(java.util.regex.Pattern.quote(adUrl), -1).length - 1);
+        assertTrue(html.contains("Active play games"));
         assertTrue(html.contains("60 minutes to earn 50 points"));
         assertTrue(html.contains("data-game-mode=\"stocks\""));
         assertTrue(html.contains("data-game-mode=\"crypto\""));
+        assertTrue(html.contains("data-game-mode=\"runner\""));
+        assertTrue(html.contains("id=\"coinRunnerCanvas\""));
+        assertTrue(html.contains("id=\"runnerJumpButton\""));
         assertTrue(html.contains("id=\"gamePauseButton\""));
         assertTrue(html.contains("id=\"gameProgressBar\""));
         assertTrue(html.contains("id=\"marketGame\""));

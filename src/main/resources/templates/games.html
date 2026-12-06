@@ -64,6 +64,11 @@
 					<!-- Content Row -->
 					<div th:replace="~{fragments/summary}"></div>
 
+					<div class="game-ad-slot text-center my-4">
+						<iframe title="Advertisement" data-aa="2462874" loading="lazy"
+							src="https://acceptable.a-ads.com/2462874/?size=Adaptive"></iframe>
+					</div>
+
 					<hr class="divider">
 					<section id="arcadeHub" class="arcade-hub card shadow mb-4" aria-labelledby="arcadeHubTitle">
 						<div class="card-body">
@@ -99,9 +104,9 @@
 						<div class="card-body">
 							<div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center">
 								<div>
-									<h2 class="h4 font-weight-bold text-primary" id="gameHubTitle">Market Moves</h2>
+									<h2 class="h4 font-weight-bold text-primary" id="gameHubTitle">Active play games</h2>
 									<p class="text-muted mb-3 mb-lg-0">
-										Make one prediction in each round. Play actively for 60 minutes to earn 50 points.
+										Pick a market challenge or collect coins in a runner. Play actively for 60 minutes to earn 50 points.
 									</p>
 								</div>
 								<div class="game-progress text-lg-right" role="status" aria-live="polite">
@@ -113,7 +118,7 @@
 								</div>
 							</div>
 
-							<div class="game-mode-picker mt-4" role="group" aria-label="Choose a market game">
+							<div class="game-mode-picker mt-4" role="group" aria-label="Choose an active play game">
 								<button type="button" class="btn btn-outline-primary game-mode-button"
 									data-game-mode="stocks">
 									<i class="fas fa-chart-line mr-2" aria-hidden="true"></i>Stock market
@@ -121,6 +126,10 @@
 								<button type="button" class="btn btn-outline-primary game-mode-button"
 									data-game-mode="crypto">
 									<i class="fab fa-bitcoin mr-2" aria-hidden="true"></i>Crypto market
+								</button>
+								<button type="button" class="btn btn-outline-primary game-mode-button"
+									data-game-mode="runner">
+									<i class="fas fa-running mr-2" aria-hidden="true"></i>Coin Runner
 								</button>
 							</div>
 
@@ -157,9 +166,38 @@
 								</div>
 							</div>
 
+							<div class="runner-game mt-4" id="runnerGame" hidden>
+								<div class="runner-heading">
+									<div>
+										<h3 class="h5 mb-1">Coin Runner</h3>
+										<p class="small text-muted mb-0">Jump for coins and over crates; slide under low branches.</p>
+									</div>
+									<div class="runner-scoreboard" aria-label="Run score">
+										<span>Coins <strong id="runnerCoinScore">0</strong></span>
+										<span>Distance <strong id="runnerDistance">0 m</strong></span>
+									</div>
+								</div>
+								<canvas id="coinRunnerCanvas" width="960" height="360"
+									tabindex="0" aria-label="Coin Runner game area. Use up arrow or space to jump and down arrow to slide."></canvas>
+								<p id="runnerMessage" class="small text-muted mt-2 mb-2" role="status" aria-live="polite">
+									Use the arrow keys or buttons to dodge obstacles and collect coins.
+								</p>
+								<div class="runner-controls" role="group" aria-label="Coin Runner controls">
+									<button type="button" class="btn btn-warning" id="runnerJumpButton">
+										<i class="fas fa-arrow-up mr-1" aria-hidden="true"></i>Jump
+									</button>
+									<button type="button" class="btn btn-info" id="runnerSlideButton">
+										<i class="fas fa-arrow-down mr-1" aria-hidden="true"></i>Slide
+									</button>
+									<button type="button" class="btn btn-outline-secondary" id="runnerPauseButton">
+										Pause game
+									</button>
+								</div>
+							</div>
+
 							<div class="game-claim-row mt-4">
 								<p class="small text-muted mb-2">
-									Only active play counts. Pause by leaving this page or switching tabs.
+									Only active play counts. Runner coins are just a game score. Pause by leaving this page or switching tabs.
 									Market prices are simulated and are not financial advice.
 								</p>
 								<button type="button" class="btn btn-primary" id="gameClaimButton" disabled>

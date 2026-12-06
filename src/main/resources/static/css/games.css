@@ -101,11 +101,60 @@
 	padding-top: 1rem;
 }
 
+.game-ad-slot iframe,
 #frame iframe {
 	border: 0;
 	height: 100px;
 	max-width: 100%;
 	width: 70%;
+}
+
+.runner-game {
+	background: #f7fbff;
+	border: 1px solid #d1d5db;
+	border-radius: 0.75rem;
+	padding: 1rem;
+}
+
+.runner-heading,
+.runner-scoreboard,
+.runner-controls {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	justify-content: space-between;
+}
+
+.runner-scoreboard {
+	justify-content: flex-start;
+}
+
+.runner-scoreboard span {
+	background: #fff;
+	border: 1px solid #e3e6f0;
+	border-radius: 999px;
+	padding: 0.35rem 0.75rem;
+}
+
+#coinRunnerCanvas {
+	background: #b7e9ff;
+	border: 1px solid rgba(30, 64, 90, 0.15);
+	border-radius: 0.75rem;
+	display: block;
+	height: auto;
+	margin-top: 1rem;
+	touch-action: none;
+	width: 100%;
+}
+
+.runner-controls {
+	justify-content: flex-start;
+}
+
+.runner-controls .btn {
+	min-height: 44px;
+	min-width: 100px;
 }
 
 html[data-theme="dark"] .market-game {
@@ -114,6 +163,16 @@ html[data-theme="dark"] .market-game {
 
 html[data-theme="dark"] .game-claim-row {
 	border-color: #374151;
+}
+
+html[data-theme="dark"] .runner-game {
+	background: #1f2937;
+	border-color: #4b5563;
+}
+
+html[data-theme="dark"] .runner-scoreboard span {
+	background: #111827;
+	border-color: #4b5563;
 }
 
 html[data-theme="dark"] .arcade-game-panel {
@@ -146,6 +205,16 @@ html[data-theme="dark"] .arcade-game-panel {
 		width: 100%;
 	}
 
+	.runner-heading {
+		align-items: flex-start;
+		flex-direction: column;
+	}
+
+	.runner-controls .btn {
+		flex: 1 1 100%;
+	}
+
+	.game-ad-slot iframe,
 	#frame iframe {
 		width: 100%;
 	}

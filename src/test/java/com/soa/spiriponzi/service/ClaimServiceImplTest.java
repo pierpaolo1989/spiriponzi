@@ -297,6 +297,20 @@ class ClaimServiceImplTest {
     }
 
     @Test
+    void runnerGameActivityStartsActivePlayTracking() {
+        String email = "player@example.com";
+        UserStats stats = UserStats.builder().gamePlaySeconds(120).build();
+        when(userStatsRepository.findWithLockByUserEmail(email)).thenReturn(Optional.of(stats));
+
+        var progress = claimService.recordGameActivity(email, "runner", "up");
+
+        assertEquals(120, progress.activeSeconds());
+        assertEquals("runner", stats.getActiveGameMode());
+        assertNotNull(stats.getLastGameActivityAt());
+        verify(userStatsRepository).save(stats);
+    }
+
+    @Test
     void gameClaimProgressReadDoesNotLockOrCreateStats() {
         String email = "player@example.com";
         when(userStatsRepository.findByUserEmail(email)).thenReturn(Optional.empty());

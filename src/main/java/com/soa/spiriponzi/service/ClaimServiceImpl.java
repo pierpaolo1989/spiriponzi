@@ -42,7 +42,7 @@ public class ClaimServiceImpl implements ClaimService {
 	private static final long GAME_CLAIM_INTERVAL_SECONDS = 60 * 60;
 	private static final long GAME_ACTIVITY_MIN_GAP_SECONDS = 5;
 	private static final long GAME_ACTIVITY_MAX_GAP_SECONDS = 30;
-	private static final Set<String> GAME_MODES = Set.of("stocks", "crypto");
+	private static final Set<String> GAME_MODES = Set.of("stocks", "crypto", "runner");
 	private static final Set<String> GAME_DIRECTIONS = Set.of("up", "down");
 
 	private final ClaimRepository claimRepository;
@@ -120,7 +120,7 @@ public class ClaimServiceImpl implements ClaimService {
 	public GameClaimProgressDto recordGameActivity(String email, String gameMode, String direction) {
 		if (gameMode == null || direction == null
 				|| !GAME_MODES.contains(gameMode) || !GAME_DIRECTIONS.contains(direction)) {
-			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid market game activity");
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid game activity");
 		}
 
 		UserStats userStats = getOrCreateLockedStats(email);
@@ -177,7 +177,7 @@ public class ClaimServiceImpl implements ClaimService {
 		LocalDateTime lastGameClaimAt = userStats.getLastGameClaimAt();
 		if (gamePlaySeconds(userStats) < GAME_CLAIM_INTERVAL_SECONDS) {
 			throw new ResponseStatusException(
-					HttpStatus.TOO_MANY_REQUESTS, "Complete 60 minutes of active market gameplay before claiming");
+					HttpStatus.TOO_MANY_REQUESTS, "Complete 60 minutes of active gameplay before claiming");
 		}
 
 		User user = userRepository.findByEmail(email);
