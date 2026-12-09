@@ -40,10 +40,20 @@ class GoogleAuthWebTest {
     @MockBean private TheoremReachCallbackService theoremReachCallback;
 
     @Test
+    void privacyPolicyIsAvailableWithoutAuthentication() throws Exception {
+        mvc.perform(get("/privacy").servletPath("/privacy"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Privacy Policy")))
+                .andExpect(content().string(containsString("Your rights under GDPR")))
+                .andExpect(content().string(containsString("Additional rights for California residents")));
+    }
+
+    @Test
     void registrationRequiresCsrfTermsAndValidReferral() throws Exception {
         MockHttpSession session = new MockHttpSession();
         mvc.perform(get("/register").servletPath("/register")).andExpect(status().isOk())
                 .andExpect(content().string(containsString("Continue with Google")))
+                .andExpect(content().string(containsString("href=\"/privacy\"")))
                 .andExpect(content().string(containsString("name=\"_csrf\"")))
                 .andExpect(content().string(containsString("formaction=\"/auth/google/register\"")));
         mvc.perform(get("/login").servletPath("/login")).andExpect(status().isOk())

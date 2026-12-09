@@ -65,6 +65,7 @@ class AuthControllerTest {
         assertEquals("index", controller.home());
         assertEquals("faq", controller.faq());
         assertEquals("terms", controller.terms());
+        assertEquals("privacy", controller.privacy());
         assertEquals("ponzi-university", controller.ponziUniversity());
         assertEquals("redirect:/ponzi-university", controller.legacyPonziUniversity());
         assertEquals("login", controller.loginForm(new ExtendedModelMap(), new MockHttpServletRequest()));

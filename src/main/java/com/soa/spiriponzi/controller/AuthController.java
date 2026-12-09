@@ -70,6 +70,11 @@ public class AuthController {
 		return "terms";
 	}
 
+	@GetMapping("/privacy")
+	public String privacy() {
+		return "privacy";
+	}
+
 	@GetMapping("/ponzi-university")
 	public String ponziUniversity() {
 		return "ponzi-university";
