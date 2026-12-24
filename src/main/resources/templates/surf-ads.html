@@ -273,6 +273,15 @@
 
 							</div>
 						</div>
+
+						<div class="card shadow mb-4">
+							<div class="card-header py-3">
+								<h6 class="m-0 font-weight-bold text-primary">Partner ads</h6>
+								<small class="text-muted">Visits provided by EarnWall and Offerwall.GG. The timer runs on the partner's page and points are credited after the partner confirms the visit.</small>
+								<p id="partnerAdStatus" class="small text-info mb-0" role="status" aria-live="polite">Loading partner ads...</p>
+							</div>
+							<div id="partnerAds" class="card-body ad-container"></div>
+						</div>
 					</div>
 
 				</div>
@@ -509,6 +518,84 @@
                 alert("Ricompensa accreditata!");
                 button.disabled = true;
             }
+
+		let partnerAdOpened = false;
+
+		function createElement(tag, className, text) {
+			const element = document.createElement(tag);
+			element.className = className;
+			element.textContent = text;
+			return element;
+		}
+
+		// Partner data is third-party content: only ever insert it as text or attributes.
+		function createPartnerAdCard(ad, provider) {
+			const card = createElement("a", "ad-card d-block text-reset text-decoration-none pb-5", "");
+			card.href = ad.url;
+			card.target = "_blank";
+			card.rel = "noopener";
+
+			if (ad.imageUrl) {
+				const image = createElement("img", "img-fluid mb-2", "");
+				image.src = ad.imageUrl;
+				image.alt = "";
+				image.loading = "lazy";
+				image.referrerPolicy = "no-referrer";
+				image.style.maxHeight = "80px";
+				card.appendChild(image);
+			}
+			card.appendChild(createElement("p", "font-weight-bold mb-1", ad.title));
+			card.appendChild(createElement("p", "small text-muted", ad.description));
+
+			const reward = createElement("div", "reward-info", "");
+			reward.appendChild(createElement("i", "fas fa-coins", ""));
+			reward.appendChild(createElement("span", "", ad.points));
+			card.appendChild(reward);
+			card.appendChild(createElement("p", "countdown", `${ad.durationSeconds} seconds`));
+			const state = createElement("p", "small text-success mb-0", "");
+			card.appendChild(state);
+			card.appendChild(createElement("span", "report-abuse", `Ad by ${provider}`));
+
+			card.addEventListener("click", event => {
+				if (activeAdInProgress || card.classList.contains("disabled")) {
+					event.preventDefault();
+					return;
+				}
+				partnerAdOpened = true;
+				card.classList.add("disabled");
+				state.textContent = "Opened. Points arrive after the partner confirms the visit.";
+			});
+			return card;
+		}
+
+		async function loadPartnerAds(path, provider) {
+			try {
+				const response = await fetch(path, {cache: "no-store"});
+				if (!response.ok) {
+					throw new Error(`Partner ads failed: ${response.status}`);
+				}
+				const ads = await response.json();
+				const container = document.getElementById("partnerAds");
+				ads.forEach(ad => container.appendChild(createPartnerAdCard(ad, provider)));
+			} catch (error) {
+				console.error(`Could not load ${provider} ads:`, error);
+			}
+		}
+
+		Promise.all([
+			loadPartnerAds("/ads/partner/earnwall", "EarnWall"),
+			loadPartnerAds("/ads/partner/offerwall", "Offerwall.GG")
+		]).then(() => {
+			const hasAds = document.getElementById("partnerAds").childElementCount > 0;
+			document.getElementById("partnerAdStatus").textContent =
+				hasAds ? "" : "No partner ads are available right now.";
+		});
+
+		document.addEventListener("visibilitychange", () => {
+			if (partnerAdOpened && document.visibilityState === "visible") {
+				refreshSummary().catch(error => console.error("Could not refresh the summary:", error));
+			}
+		});
 
 </script>
 </body>

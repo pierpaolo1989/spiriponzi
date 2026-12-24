@@ -6,7 +6,10 @@ import com.soa.spiriponzi.dto.UserStatsDto;
 import com.soa.spiriponzi.model.User;
 import com.soa.spiriponzi.model.UserStats;
 import com.soa.spiriponzi.service.ADService;
+import com.soa.spiriponzi.service.PartnerAdService;
+import com.soa.spiriponzi.service.PartnerAdService.PartnerAd;
 import com.soa.spiriponzi.service.UserService;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
@@ -28,6 +31,45 @@ public class AdController {
 
     private final UserService userService;
     private final ADService adService;
+    private final PartnerAdService partnerAdService;
+
+    @GetMapping("/ads/partner/earnwall")
+    @ResponseBody
+    public List<PartnerAd> getEarnwallAds(HttpServletRequest request) {
+        return partnerAdService.findEarnwallAds(currentUserId(), clientIp(request), userAgent(request));
+    }
+
+    @GetMapping("/ads/partner/offerwall")
+    @ResponseBody
+    public List<PartnerAd> getOfferwallAds(HttpServletRequest request) {
+        return partnerAdService.findOfferwallAds(currentUserId(), clientIp(request), userAgent(request));
+    }
+
+    private long currentUserId() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return userService.findByEmail(authentication.getName()).getId();
+    }
+
+    // Behind the hosting proxy the remote address is not the visitor's, which providers need for targeting.
+    private static String clientIp(HttpServletRequest request) {
+        String cloudflareIp = request.getHeader("CF-Connecting-IP");
+        if (cloudflareIp != null && !cloudflareIp.isBlank()) {
+            return cloudflareIp.trim();
+        }
+        String forwardedFor = request.getHeader("X-Forwarded-For");
+        if (forwardedFor != null && !forwardedFor.isBlank()) {
+            return forwardedFor.split(",")[0].trim();
+        }
+        return request.getRemoteAddr();
+    }
+
+    private static String userAgent(HttpServletRequest request) {
+        String userAgent = request.getHeader("User-Agent");
+        if (userAgent == null) {
+            return "";
+        }
+        return userAgent.substring(0, Math.min(userAgent.length(), 512));
+    }
 
     @GetMapping("/create-ads")
     public String surfAds(Model model) {

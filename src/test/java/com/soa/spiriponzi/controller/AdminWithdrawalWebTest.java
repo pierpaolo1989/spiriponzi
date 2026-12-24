@@ -76,6 +76,7 @@ class AdminWithdrawalWebTest {
     @MockBean private CloudflareAnalyticsService cloudflareAnalyticsService;
     @MockBean private RenderService renderService;
     @MockBean private ADService adService;
+    @MockBean private com.soa.spiriponzi.service.PartnerAdService partnerAdService;
     @MockBean private AffiliateService affiliateService;
     @MockBean private TheoremReachCallbackService theoremReachCallbackService;
     @MockBean(name = "captchaSettings") private CaptchaSettings captchaSettings;

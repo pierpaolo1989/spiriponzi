@@ -31,7 +31,7 @@ class AdControllerTest {
         ControllerTestSupport.authenticate();
         userService = mock(UserService.class);
         adService = mock(ADService.class);
-        controller = new AdController(userService, adService);
+        controller = new AdController(userService, adService, mock(com.soa.spiriponzi.service.PartnerAdService.class));
         when(userService.findByEmail(ControllerTestSupport.EMAIL)).thenReturn(user);
     }
 
