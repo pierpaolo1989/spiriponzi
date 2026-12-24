@@ -26,7 +26,7 @@
                             result(s) for "<span th:text="${query}"></span>"
                         </p>
                         <p class="mb-0 text-muted" th:if="${query.isBlank()}">
-                            Search app pages and available Surf Ads.
+                            Search site pages and available Surf Ads.
                         </p>
                     </div>
                 </div>
@@ -48,14 +48,14 @@
                         <div class="card shadow mb-4">
                             <div class="card-body">
                                 <h5 class="text-gray-800">What can I search for?</h5>
-                                <p class="mb-0 text-muted">Find app sections such as Surveys, Academy, or Withdraw, and search available Surf Ads by title.</p>
+                                <p class="mb-0 text-muted">Find public pages and account sections such as Surveys, Academy, or Withdraw, and search available Surf Ads by title.</p>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <section th:if="${!pageResults.isEmpty()}" class="mb-4">
-                    <h2 class="h5 mb-3 text-gray-800">App pages</h2>
+                    <h2 class="h5 mb-3 text-gray-800">Site pages</h2>
                     <div class="row">
                         <div class="col-md-6 col-xl-4 mb-3" th:each="result : ${pageResults}">
                             <a class="card shadow h-100 text-decoration-none" th:href="${result.url}">

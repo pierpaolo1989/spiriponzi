@@ -48,6 +48,7 @@
 	let lastRunnerActivityAt = 0;
 	let runnerBackground = null;
 	let runnerSprites = {};
+	let runnerCharacter = null;
 	let runnerSlideHeld = false;
 
 	const elements = {};
@@ -486,7 +487,7 @@
 						state.spriponziCoins += 1;
 						state.coins += 1;
 						elements.runnerBrandScore.textContent = String(state.spriponziCoins);
-						elements.runnerMessage.textContent = 'Rare find! You collected a Spriponzi Coin.';
+						elements.runnerMessage.textContent = 'Rare find! You collected a Spiriponzi Coin.';
 					} else {
 						state.coins += 1;
 					}
@@ -590,46 +591,23 @@
 		const bounds = runnerPlayerBounds();
 		const player = state.player;
 		const sliding = player.onGround && (runnerSlideHeld || player.slideUntil > state.elapsed);
-		const stride = Math.sin(state.elapsed * 18) * 7;
+		const stride = Math.sin(state.elapsed * 18) * 1.5;
 		context.fillStyle = 'rgba(39, 67, 87, 0.18)';
 		context.beginPath();
 		context.ellipse(player.x + 24, RUNNER_GROUND + 3, 29, 6, 0, 0, Math.PI * 2);
 		context.fill();
 
-		if (sliding) {
-			context.fillStyle = '#2468a2';
-			context.fillRect(bounds.x + 2, bounds.y + 6, 44, 18);
-			context.fillStyle = '#f1b18a';
-			context.beginPath();
-			context.arc(bounds.x + 44, bounds.y + 8, 11, 0, Math.PI * 2);
-			context.fill();
-			context.fillStyle = '#ef7355';
-			context.fillRect(bounds.x - 8, bounds.y + 5, 16, 5);
-		} else {
-			const headY = bounds.y + 12;
-			context.fillStyle = '#ef7355';
-			context.beginPath();
-			context.moveTo(player.x + 8, bounds.y + 25);
-			context.lineTo(player.x - 10, bounds.y + 19);
-			context.lineTo(player.x + 8, bounds.y + 17);
-			context.fill();
-			context.fillStyle = '#f1b18a';
-			context.beginPath();
-			context.arc(player.x + 23, headY, 12, 0, Math.PI * 2);
-			context.fill();
-			context.fillStyle = '#263d55';
-			context.fillRect(player.x + 12, bounds.y + 24, 23, 25);
-			context.fillStyle = '#f6c344';
-			context.fillRect(player.x + 22, bounds.y + 26, 6, 20);
-			context.strokeStyle = '#263d55';
-			context.lineWidth = 6;
-			context.lineCap = 'round';
-			context.beginPath();
-			context.moveTo(player.x + 18, bounds.y + 47);
-			context.lineTo(player.x + 13 + stride, bounds.y + 59);
-			context.moveTo(player.x + 30, bounds.y + 47);
-			context.lineTo(player.x + 35 - stride, bounds.y + 59);
-			context.stroke();
+		if (runnerCharacter && runnerCharacter.complete && runnerCharacter.naturalWidth > 0) {
+			const characterWidth = sliding ? 62 : 64;
+			const characterHeight = sliding ? 42 : 68;
+			const characterY = sliding ? bounds.y - 4 : bounds.y - 12 + stride;
+			context.drawImage(
+				runnerCharacter,
+				player.x - 8,
+				characterY,
+				characterWidth,
+				characterHeight
+			);
 		}
 
 		if (state.gameOver) {
@@ -946,6 +924,11 @@
 			usdt: createCryptoSprite('/img/tether-usdt-logo.png', 'USDT', '#26a17b'),
 			spriponzi: createSpriponziSprite()
 		};
+		runnerCharacter = new Image();
+		runnerCharacter.addEventListener('error', () => {
+			console.error('Could not load the Spiriponzi Runner character.');
+		}, { once: true });
+		runnerCharacter.src = '/img/runner-character.svg';
 		createRunnerBackground();
 		elements.marketLabel = document.getElementById('marketLabel');
 		elements.marketAsset = document.getElementById('marketAsset');

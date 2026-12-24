@@ -11,6 +11,7 @@ import org.springframework.ui.ExtendedModelMap;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -94,5 +95,43 @@ class SearchControllerTest {
         var result = (com.soa.spiriponzi.dto.SearchResultDto) pageResults.get(0);
         assertEquals("Ponzi University", result.getTitle());
         assertEquals("/ponzi-university", result.getUrl());
+    }
+
+    @Test
+    void publicAndAccountPagesAreSearchable() {
+        when(userService.findAdsByUser(12L)).thenReturn(List.of());
+
+        assertPageSearchResult("privacy", "Privacy", "/privacy");
+        assertPageSearchResult("terms", "Terms and Conditions", "/terms");
+        assertPageSearchResult("affiliate", "Affiliate", "/affiliate");
+        assertPageSearchResult("promo codes", "Promo Codes", "/promotions");
+        assertPageSearchResult("support", "Support", "/support");
+    }
+
+    @Test
+    void signInAndPasswordRecoveryPagesAreNotSearchable() {
+        when(userService.findAdsByUser(12L)).thenReturn(List.of());
+
+        assertNoPageResults("login");
+        assertNoPageResults("register");
+        assertNoPageResults("forgotten");
+    }
+
+    private void assertPageSearchResult(String query, String title, String url) {
+        ExtendedModelMap model = new ExtendedModelMap();
+        controller.search(query, model);
+
+        var pageResults = (List<?>) model.get("pageResults");
+        assertEquals(1, pageResults.size(), query);
+        var result = (com.soa.spiriponzi.dto.SearchResultDto) pageResults.get(0);
+        assertEquals(title, result.getTitle());
+        assertEquals(url, result.getUrl());
+    }
+
+    private void assertNoPageResults(String query) {
+        ExtendedModelMap model = new ExtendedModelMap();
+        controller.search(query, model);
+
+        assertTrue(((List<?>) model.get("pageResults")).isEmpty(), query);
     }
 }

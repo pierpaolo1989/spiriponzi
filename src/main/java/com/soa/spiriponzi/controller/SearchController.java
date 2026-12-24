@@ -20,18 +20,24 @@ import java.util.Locale;
 public class SearchController {
 
     private static final List<SearchResultDto> APP_PAGES = List.of(
-            new SearchResultDto("Dashboard", "Claim coins and check your account overview.", "Page", "/dashboard"),
-            new SearchResultDto("Surf Ads", "View available ads and earn points.", "Page", "/surf-ads"),
-            new SearchResultDto("Create Ads", "Create and manage your own ads.", "Page", "/create-ads"),
-            new SearchResultDto("Surveys", "Find surveys available through our partners.", "Page", "/survey"),
-            new SearchResultDto("Offerwall", "Complete partner offers and earn points.", "Page", "/offerwall"),
-            new SearchResultDto("Withdraw", "Review withdrawal options and requests.", "Page", "/withdraw-requests"),
-            new SearchResultDto("Reports", "Review your activity and earnings.", "Page", "/report"),
-            new SearchResultDto("Academy", "Learn about cryptocurrency and blockchain.", "Page", "/academy"),
-            new SearchResultDto("Games", "Play games and earn coins.", "Page", "/games"),
-            new SearchResultDto("Profile", "Manage your account and wallet details.", "Page", "/profile"),
-            new SearchResultDto("FAQ", "Find answers to frequently asked questions.", "Page", "/faq"),
-            new SearchResultDto("Ponzi University", "Explore ten historic financial frauds and the warning signs behind them.", "Page", "/ponzi-university")
+            new SearchResultDto("Home", "Discover activities, games, rewards and information about the site.", "Page", "/"),
+            new SearchResultDto("FAQ", "Find answers about how the site works, points, withdrawals and accounts.", "Page", "/faq"),
+            new SearchResultDto("Terms and Conditions", "Read the site rules, eligibility, point and withdrawal conditions.", "Page", "/terms"),
+            new SearchResultDto("Privacy", "Read the privacy policy, personal data and data protection information.", "Page", "/privacy"),
+            new SearchResultDto("Ponzi University", "Explore ten historic financial frauds and the warning signs behind them.", "Page", "/ponzi-university"),
+            new SearchResultDto("Dashboard", "Claim points, check your balance and see your account overview.", "Page", "/dashboard"),
+            new SearchResultDto("Surf Ads", "Browse advertisements, view available ads and earn points.", "Page", "/surf-ads"),
+            new SearchResultDto("Create Ads", "Create, submit and manage your own advertisements.", "Page", "/create-ads"),
+            new SearchResultDto("Surveys", "Find partner surveys and questionnaires available to complete.", "Page", "/survey"),
+            new SearchResultDto("Offerwall", "Complete partner offers and tasks to earn points and rewards.", "Page", "/offerwall"),
+            new SearchResultDto("Withdraw", "Request a payout and review withdrawal options, Bitcoin, Ethereum or PayPal.", "Page", "/withdraw-requests"),
+            new SearchResultDto("Reports", "Review your activity history, points and earnings.", "Page", "/report"),
+            new SearchResultDto("Academy", "Learn about cryptocurrency, crypto and blockchain.", "Page", "/academy"),
+            new SearchResultDto("Games", "Play games, quizzes and the runner to earn points.", "Page", "/games"),
+            new SearchResultDto("Profile", "Manage your account, personal details, password and wallet.", "Page", "/profile"),
+            new SearchResultDto("Affiliate", "Invite friends, share your referral code and explore the affiliate program.", "Page", "/affiliate"),
+            new SearchResultDto("Promo Codes", "Redeem promotional codes and claim bonus points.", "Page", "/promotions"),
+            new SearchResultDto("Support", "Contact support and send a request for help.", "Page", "/support")
     );
 
     private final UserService userService;

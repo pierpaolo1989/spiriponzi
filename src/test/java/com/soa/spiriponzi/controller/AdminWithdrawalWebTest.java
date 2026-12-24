@@ -320,6 +320,10 @@ class AdminWithdrawalWebTest {
         assertTrue(html.contains("/css/user-dark-mode.css"));
         assertTrue(html.contains("spiriponzi.theme"));
         assertTrue(html.contains("class=\"claim-hourly-message text-center\""));
+        int advertisement = html.indexOf("data-aa=\"2462874\"");
+        int footer = html.indexOf("<footer class=\"sticky-footer");
+        assertTrue(advertisement >= 0 && footer > advertisement);
+        assertTrue(html.contains("loading=\"lazy\""));
         int modalStart = html.lastIndexOf("<div class=\"modal fade adblock-notice\"");
         int modalEnd = html.indexOf("<!-- Bootstrap core JavaScript-->", modalStart);
         assertTrue(modalStart >= 0);
@@ -488,6 +492,9 @@ class AdminWithdrawalWebTest {
                 .andExpect(status().isOk()).andReturn();
         String html = page.getResponse().getContentAsString();
         assertTrue(html.contains("PayPal"));
+        assertTrue(html.contains("id=\"trustpilot-invitation\""));
+        assertTrue(html.contains("href=\"https://www.trustpilot.com/evaluate/spiriponzi.cloud\""));
+        assertTrue(html.contains("Reviews are optional and do not affect fees or rewards."));
         assertTrue(html.contains("href=\"/img/favicon.ico\""));
         assertTrue(html.contains("data-paypal=\"pay@example.com\""));
         int adPosition = html.indexOf("data-ad-slot=\"6698101758\"");
