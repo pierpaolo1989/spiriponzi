@@ -321,13 +321,14 @@ class AdminWithdrawalWebTest {
         assertTrue(html.contains("/css/user-dark-mode.css"));
         assertTrue(html.contains("spiriponzi.theme"));
         assertTrue(html.contains("class=\"claim-hourly-message text-center\""));
+        int academyLink = html.indexOf("href=\"/academy\"");
         int networkHeading = html.indexOf("<div class=\"sidebar-heading\">Network</div>");
         int reportLink = html.indexOf("href=\"/report\"");
         int exploreMenu = html.indexOf("data-target=\"#collapsePages\"");
         int exploreEnd = html.indexOf("</li>", html.indexOf("id=\"collapsePages\""));
         int offerwallLink = html.indexOf("href=\"/offerwall\"");
-        assertTrue(networkHeading < reportLink && reportLink < exploreMenu);
-        assertTrue(exploreEnd < offerwallLink);
+        assertTrue(academyLink < offerwallLink && offerwallLink < networkHeading);
+        assertTrue(exploreMenu < reportLink && reportLink < exploreEnd);
         int advertisement = html.indexOf("data-aa=\"2462874\"");
         int footer = html.indexOf("<footer class=\"sticky-footer");
         assertTrue(advertisement >= 0 && footer > advertisement);
