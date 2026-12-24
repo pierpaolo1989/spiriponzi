@@ -10,6 +10,15 @@
 	const RUNNER_HEIGHT = 360;
 	const RUNNER_GROUND = 300;
 	const RUNNER_STEP = 1 / 60;
+	const RUNNER_JUMP_SPEED = 620;
+	const RUNNER_DIVE_SPEED = 760;
+	const RUNNER_GRAVITY = 1650;
+	const RUNNER_DIVE_GRAVITY = 4200;
+	const RUNNER_JUMP_BUFFER_SECONDS = 0.15;
+	const RUNNER_BREAK_INTERVAL_SECONDS = 60;
+	const RUNNER_BREAK_WAIT_SECONDS = 5;
+	const RUNNER_RESUME_SECONDS = 1.5;
+	const RUNNER_AD_URL = 'https://acceptable.a-ads.com/2462874/?size=Adaptive';
 	const chartValues = [60];
 	const LEGACY_GAMES = {
 		'bubble-bubble': {
@@ -48,8 +57,10 @@
 	let lastRunnerActivityAt = 0;
 	let runnerBackground = null;
 	let runnerSprites = {};
-	let runnerCharacter = null;
 	let runnerSlideHeld = false;
+	// Kept across runs and pauses so that restarting does not postpone the ad break.
+	let runnerPlaySeconds = 0;
+	let runnerBreakTimer = null;
 
 	const elements = {};
 
@@ -372,6 +383,52 @@
 		runnerBackground = background;
 	}
 
+	// Glows are rendered once here because shadowBlur on every frame makes the animation stutter.
+	function createObstacleSprite(width, height, draw) {
+		const padding = 16;
+		const scale = 2;
+		const sprite = document.createElement('canvas');
+		sprite.width = (width + padding * 2) * scale;
+		sprite.height = (height + padding * 2) * scale;
+		const context = sprite.getContext('2d');
+		context.scale(scale, scale);
+		context.translate(padding, padding);
+		draw(context, width, height, scale);
+		return { image: sprite, padding };
+	}
+
+	function createCrateSprite() {
+		return createObstacleSprite(42, 38, (context, width, height, scale) => {
+			context.fillStyle = '#21264a';
+			context.shadowColor = '#55f4ff';
+			context.shadowBlur = 8 * scale;
+			context.fillRect(0, 0, width, height);
+			context.shadowBlur = 0;
+			context.strokeStyle = '#55f4ff';
+			context.lineWidth = 3;
+			context.strokeRect(5, 5, width - 10, height - 10);
+			context.beginPath();
+			context.moveTo(7, 7);
+			context.lineTo(width - 7, height - 7);
+			context.moveTo(width - 7, 7);
+			context.lineTo(7, height - 7);
+			context.stroke();
+		});
+	}
+
+	function createBranchSprite() {
+		return createObstacleSprite(74, 21, (context, width, height, scale) => {
+			context.fillStyle = '#a243a7';
+			context.shadowColor = '#ff4fd8';
+			context.shadowBlur = 9 * scale;
+			context.fillRect(0, 0, width, height);
+			context.shadowBlur = 0;
+			context.fillStyle = '#55f4ff';
+			context.fillRect(13, -8, 24, 10);
+			context.fillRect(49, -8, 16, 10);
+		});
+	}
+
 	function createRunnerState() {
 		return {
 			elapsed: 0,
@@ -386,14 +443,25 @@
 			gameOver: false,
 			backgroundOffset: 0,
 			scoreRefreshAt: 0,
+			onBreak: false,
+			resumeIn: 0,
 			player: {
 				x: 145,
 				y: RUNNER_GROUND - 52,
+				previousY: RUNNER_GROUND - 52,
 				velocityY: 0,
 				onGround: true,
+				diving: false,
+				jumpQueuedAt: -Infinity,
 				slideUntil: 0
 			}
 		};
+	}
+
+	function jumpRunner(player) {
+		player.velocityY = -RUNNER_JUMP_SPEED;
+		player.onGround = false;
+		player.jumpQueuedAt = -Infinity;
 	}
 
 	function runnerPlayerBounds() {
@@ -422,6 +490,8 @@
 		}
 		const player = state.player;
 		state.elapsed += delta;
+		runnerPlaySeconds += delta;
+		player.previousY = player.y;
 		state.speed = Math.min(440, 270 + state.elapsed * 2);
 		state.distance += state.speed * delta / 50;
 		state.backgroundOffset = (state.backgroundOffset + state.speed * delta) % 86;
@@ -432,11 +502,15 @@
 			}
 		} else {
 			player.y += player.velocityY * delta;
-			player.velocityY += 1650 * delta;
+			player.velocityY += (player.diving ? RUNNER_DIVE_GRAVITY : RUNNER_GRAVITY) * delta;
 			if (player.y >= RUNNER_GROUND - 52) {
 				player.y = RUNNER_GROUND - 52;
 				player.velocityY = 0;
 				player.onGround = true;
+				player.diving = false;
+				if (state.elapsed - player.jumpQueuedAt <= RUNNER_JUMP_BUFFER_SECONDS) {
+					jumpRunner(player);
+				}
 			}
 		}
 
@@ -539,7 +613,8 @@
 		context.fillRect(0, RUNNER_GROUND, RUNNER_WIDTH, 2);
 	}
 
-	function drawRunner() {
+	// alpha is how far the current frame is between the previous and the latest physics step.
+	function drawRunner(alpha = 1) {
 		const context = elements.runnerContext;
 		const state = runnerState;
 		if (!context || !state) {
@@ -549,65 +624,60 @@
 		if (runnerBackground) {
 			context.drawImage(runnerBackground, 0, 0);
 		}
-		drawCyberpunkGround(context, state);
+		const lag = state.gameOver ? 0 : (1 - alpha) * RUNNER_STEP;
+		drawCyberpunkGround(context, {
+			backgroundOffset: state.backgroundOffset - state.speed * lag
+		});
 		state.objects.forEach(object => {
-			if (object.kind === 'coin' || object.kind === 'spriponzi') {
-				const sprite = object.kind === 'spriponzi'
-					? runnerSprites.spriponzi
-					: runnerSprites[object.type];
-				if (object.kind === 'spriponzi') {
-					context.shadowColor = '#ff4fd8';
-					context.shadowBlur = 14;
-				}
-				context.drawImage(sprite, object.x, object.y, object.width, object.height);
-				context.shadowBlur = 0;
-			} else if (object.type === 'branch') {
-				context.fillStyle = '#a243a7';
-				context.shadowColor = '#ff4fd8';
-				context.shadowBlur = 9;
-				context.fillRect(object.x, object.y, object.width, object.height);
-				context.shadowBlur = 0;
-				context.fillStyle = '#55f4ff';
-				context.fillRect(object.x + 13, object.y - 8, 24, 10);
-				context.fillRect(object.x + 49, object.y - 8, 16, 10);
-			} else {
-				context.fillStyle = '#21264a';
-				context.shadowColor = '#55f4ff';
-				context.shadowBlur = 8;
-				context.fillRect(object.x, object.y, object.width, object.height);
-				context.shadowBlur = 0;
-				context.strokeStyle = '#55f4ff';
-				context.lineWidth = 3;
-				context.strokeRect(object.x + 5, object.y + 5, object.width - 10, object.height - 10);
-				context.beginPath();
-				context.moveTo(object.x + 7, object.y + 7);
-				context.lineTo(object.x + object.width - 7, object.y + object.height - 7);
-				context.moveTo(object.x + object.width - 7, object.y + 7);
-				context.lineTo(object.x + 7, object.y + object.height - 7);
-				context.stroke();
+			const x = object.x + state.speed * lag;
+			if (object.kind === 'obstacle') {
+				const { image, padding } = runnerSprites[object.type];
+				context.drawImage(image, x - padding, object.y - padding,
+					object.width + padding * 2, object.height + padding * 2);
+				return;
 			}
+			if (object.kind === 'spriponzi') {
+				context.fillStyle = 'rgba(255, 79, 216, 0.35)';
+				context.beginPath();
+				context.arc(x + object.width / 2, object.y + object.height / 2,
+					object.width / 2 + 4 + Math.sin(state.elapsed * 8) * 2, 0, Math.PI * 2);
+				context.fill();
+			}
+			const sprite = object.kind === 'spriponzi' ? runnerSprites.spriponzi : runnerSprites[object.type];
+			context.drawImage(sprite, x, object.y, object.width, object.height);
 		});
 
-		const bounds = runnerPlayerBounds();
 		const player = state.player;
 		const sliding = player.onGround && (runnerSlideHeld || player.slideUntil > state.elapsed);
-		const stride = Math.sin(state.elapsed * 18) * 1.5;
-		context.fillStyle = 'rgba(39, 67, 87, 0.18)';
+		const feetY = player.onGround
+			? RUNNER_GROUND
+			: player.previousY + (player.y - player.previousY) * (state.gameOver ? 1 : alpha) + 52;
+		const shadowScale = Math.max(0.45, 1 - (RUNNER_GROUND - feetY) / 220);
+		context.fillStyle = 'rgba(0, 0, 0, 0.35)';
 		context.beginPath();
-		context.ellipse(player.x + 24, RUNNER_GROUND + 3, 29, 6, 0, 0, Math.PI * 2);
+		context.ellipse(player.x + 24, RUNNER_GROUND + 3, 27 * shadowScale, 5 * shadowScale, 0, 0, Math.PI * 2);
 		context.fill();
 
-		if (runnerCharacter && runnerCharacter.complete && runnerCharacter.naturalWidth > 0) {
-			const characterWidth = sliding ? 62 : 64;
-			const characterHeight = sliding ? 42 : 68;
-			const characterY = sliding ? bounds.y - 4 : bounds.y - 12 + stride;
-			context.drawImage(
-				runnerCharacter,
-				player.x - 8,
-				characterY,
-				characterWidth,
-				characterHeight
-			);
+		let pose = 'run';
+		if (state.gameOver) {
+			pose = 'hit';
+		} else if (!player.onGround) {
+			pose = player.diving ? 'dive' : 'jump';
+		} else if (sliding) {
+			pose = 'slide';
+		}
+		window.SpiriponziRunnerCharacter.draw(context, {
+			x: player.x + 24,
+			feetY,
+			pose,
+			time: state.elapsed - lag
+		});
+
+		if (state.resumeIn > 0) {
+			context.fillStyle = '#fff';
+			context.textAlign = 'center';
+			context.font = 'bold 34px sans-serif';
+			context.fillText('Get ready!', RUNNER_WIDTH / 2, 120);
 		}
 
 		if (state.gameOver) {
@@ -634,18 +704,89 @@
 		}
 		const delta = Math.min(Math.max((timestamp - runnerState.lastFrame) / 1000, 0), 0.1);
 		runnerState.lastFrame = timestamp;
-		runnerState.accumulator += delta;
-		while (runnerState.accumulator >= RUNNER_STEP) {
-			updateRunner(RUNNER_STEP);
-			runnerState.accumulator -= RUNNER_STEP;
+		if (runnerState.resumeIn > 0) {
+			runnerState.resumeIn -= delta;
+		} else {
+			runnerState.accumulator += delta;
+			while (runnerState.accumulator >= RUNNER_STEP && !runnerState.gameOver) {
+				updateRunner(RUNNER_STEP);
+				runnerState.accumulator -= RUNNER_STEP;
+				if (!runnerState.gameOver && runnerPlaySeconds >= RUNNER_BREAK_INTERVAL_SECONDS) {
+					startRunnerBreak();
+					return;
+				}
+			}
+			if (runnerSlideHeld && Date.now() - lastRunnerActivityAt >= 5200) {
+				recordRunnerActivity('down');
+			}
 		}
-		if (runnerSlideHeld && Date.now() - lastRunnerActivityAt >= 5200) {
-			recordRunnerActivity('down');
-		}
-		drawRunner();
+		drawRunner(runnerState.accumulator / RUNNER_STEP);
 		runnerFrame = runnerState.gameOver
 			? null
 			: window.requestAnimationFrame(animateRunner);
+	}
+
+	function setRunnerControlsDisabled(disabled) {
+		elements.runnerJumpButton.disabled = disabled;
+		elements.runnerSlideButton.disabled = disabled;
+	}
+
+	function startRunnerBreak() {
+		runnerState.onBreak = true;
+		runnerFrame = null;
+		runnerSlideHeld = false;
+		setRunnerControlsDisabled(true);
+		elements.runnerCanvas.hidden = true;
+		elements.runnerBreak.hidden = false;
+		elements.runnerMessage.textContent = 'Ad break: your run is paused.';
+
+		// The advert is created only while visible; no click on it is ever required.
+		const advert = document.createElement('iframe');
+		advert.title = 'Advertisement';
+		advert.dataset.aa = '2462874';
+		advert.src = RUNNER_AD_URL;
+		elements.runnerBreakAd.replaceChildren(advert);
+
+		let secondsLeft = RUNNER_BREAK_WAIT_SECONDS;
+		const button = elements.runnerContinueButton;
+		button.disabled = true;
+		button.textContent = `Continue in ${secondsLeft}s`;
+		runnerBreakTimer = setInterval(() => {
+			secondsLeft -= 1;
+			if (secondsLeft > 0) {
+				button.textContent = `Continue in ${secondsLeft}s`;
+				return;
+			}
+			clearInterval(runnerBreakTimer);
+			button.disabled = false;
+			button.textContent = 'Continue';
+		}, 1000);
+	}
+
+	function hideRunnerBreak() {
+		clearInterval(runnerBreakTimer);
+		runnerBreakTimer = null;
+		elements.runnerBreak.hidden = true;
+		elements.runnerBreakAd.replaceChildren();
+		elements.runnerCanvas.hidden = false;
+		setRunnerControlsDisabled(false);
+	}
+
+	function endRunnerBreak() {
+		if (gameMode !== 'runner' || !runnerState || !runnerState.onBreak) {
+			return;
+		}
+		hideRunnerBreak();
+		runnerPlaySeconds = 0;
+		runnerState.onBreak = false;
+		runnerState.resumeIn = RUNNER_RESUME_SECONDS;
+		runnerState.accumulator = 0;
+		runnerState.lastFrame = performance.now();
+		elements.runnerMessage.textContent = 'Get ready, your run is resuming.';
+		resizeRunnerCanvas();
+		drawRunner();
+		elements.runnerCanvas.focus({ preventScroll: true });
+		runnerFrame = window.requestAnimationFrame(animateRunner);
 	}
 
 	function resetRunner() {
@@ -691,17 +832,23 @@
 	}
 
 	function runnerAction(direction) {
-		if (gameMode !== 'runner' || !runnerState) {
+		if (gameMode !== 'runner' || !runnerState || runnerState.onBreak || runnerState.resumeIn > 0) {
 			return;
 		}
 		if (runnerState.gameOver) {
 			resetRunner();
 		}
 		const player = runnerState.player;
-		if (direction === 'up' && player.onGround && player.slideUntil <= runnerState.elapsed) {
-			player.velocityY = -620;
-			player.onGround = false;
-		} else if (direction === 'down' && player.onGround) {
+		if (!player.onGround) {
+			if (!player.diving) {
+				player.diving = true;
+				player.velocityY = Math.max(player.velocityY, RUNNER_DIVE_SPEED);
+			} else if (direction === 'up') {
+				player.jumpQueuedAt = runnerState.elapsed;
+			}
+		} else if (direction === 'up' && player.slideUntil <= runnerState.elapsed) {
+			jumpRunner(player);
+		} else if (direction === 'down') {
 			player.slideUntil = runnerState.elapsed + 0.7;
 		}
 		recordRunnerActivity(direction);
@@ -740,6 +887,7 @@
 		setPredictionButtonsDisabled(true);
 		elements.marketGame.hidden = true;
 		elements.runnerGame.hidden = true;
+		hideRunnerBreak();
 		if (runnerFrame !== null) {
 			window.cancelAnimationFrame(runnerFrame);
 			runnerFrame = null;
@@ -922,13 +1070,16 @@
 			btc: createCryptoSprite('/img/bitcoin-btc-logo.png', 'BTC', '#f7931a'),
 			eth: createCryptoSprite('/img/ethereum-eth-logo.png', 'ETH', '#627eea'),
 			usdt: createCryptoSprite('/img/tether-usdt-logo.png', 'USDT', '#26a17b'),
-			spriponzi: createSpriponziSprite()
+			spriponzi: createSpriponziSprite(),
+			crate: createCrateSprite(),
+			branch: createBranchSprite()
 		};
-		runnerCharacter = new Image();
-		runnerCharacter.addEventListener('error', () => {
-			console.error('Could not load the Spiriponzi Runner character.');
-		}, { once: true });
-		runnerCharacter.src = '/img/runner-character.svg';
+		elements.runnerBreak = document.getElementById('runnerBreak');
+		elements.runnerBreakAd = document.getElementById('runnerBreakAd');
+		elements.runnerContinueButton = document.getElementById('runnerContinueButton');
+		elements.runnerJumpButton = document.getElementById('runnerJumpButton');
+		elements.runnerSlideButton = document.getElementById('runnerSlideButton');
+		elements.runnerContinueButton.addEventListener('click', endRunnerBreak);
 		createRunnerBackground();
 		elements.marketLabel = document.getElementById('marketLabel');
 		elements.marketAsset = document.getElementById('marketAsset');
@@ -955,8 +1106,17 @@
 		document.querySelectorAll('.market-prediction').forEach(button => {
 			button.addEventListener('click', () => finishRound(button.dataset.direction));
 		});
-		document.getElementById('runnerJumpButton').addEventListener('click', () => runnerAction('up'));
-		const runnerSlideButton = document.getElementById('runnerSlideButton');
+		// Jump on press rather than on release, so the response is immediate.
+		elements.runnerJumpButton.addEventListener('pointerdown', event => {
+			event.preventDefault();
+			runnerAction('up');
+		});
+		elements.runnerJumpButton.addEventListener('click', event => {
+			if (event.detail === 0) {
+				runnerAction('up');
+			}
+		});
+		const runnerSlideButton = elements.runnerSlideButton;
 		runnerSlideButton.addEventListener('pointerdown', event => {
 			event.preventDefault();
 			runnerSlideHeld = true;
@@ -981,7 +1141,8 @@
 		startDefaultClassicGame();
 
 		document.addEventListener('keydown', event => {
-			if (gameMode !== 'runner') {
+			// During the ad break keys keep their normal behaviour, e.g. to press Continue.
+			if (gameMode !== 'runner' || (runnerState && runnerState.onBreak)) {
 				return;
 			}
 			const target = event.target instanceof HTMLElement ? event.target : null;
@@ -1006,9 +1167,15 @@
 			}
 		});
 		document.addEventListener('keyup', event => {
-			if (gameMode === 'runner' && event.key === 'ArrowDown') {
+			if (gameMode !== 'runner' || (runnerState && runnerState.onBreak)) {
+				return;
+			}
+			if (event.key === 'ArrowDown') {
 				event.preventDefault();
 				runnerSlideHeld = false;
+			} else if (event.code === 'Space') {
+				// Stops a focused button from also firing, which would cancel the jump with a dive.
+				event.preventDefault();
 			}
 		});
 		window.addEventListener('blur', () => {

@@ -170,7 +170,7 @@
 								<div class="runner-heading">
 									<div>
 										<h3 class="h5 mb-1">Spiriponzi Runner</h3>
-										<p class="small text-muted mb-0">Collect BTC, ETH and USDT; jump over crates, hold ↓ to slide under branches, and watch for the rare Spiriponzi Coin that adds one to your coin count.</p>
+										<p class="small text-muted mb-0">Collect BTC, ETH and USDT; jump over crates (press jump again in mid-air to drop back down), hold ↓ to slide under branches, and watch for the rare Spiriponzi Coin that adds one to your coin count.</p>
 									</div>
 									<div class="runner-scoreboard" aria-label="Run score">
 										<span>Crypto coins <strong id="runnerCoinScore">0</strong></span>
@@ -183,6 +183,12 @@
 								</div>
 								<canvas id="coinRunnerCanvas" width="960" height="360"
 									tabindex="0" aria-label="Spiriponzi Runner game area. Use up arrow or space to jump and down arrow to slide."></canvas>
+								<div class="runner-break mt-3" id="runnerBreak" role="region" aria-labelledby="runnerBreakTitle" hidden>
+									<h4 class="h5" id="runnerBreakTitle">Ad break</h4>
+									<p class="small text-muted">There is one every minute of play. Your run resumes where you left off; you don't need to click the ad.</p>
+									<div class="runner-break-ad" id="runnerBreakAd"></div>
+									<button type="button" class="btn btn-primary mt-3" id="runnerContinueButton" disabled>Continue</button>
+								</div>
 								<p id="runnerMessage" class="small text-muted mt-2 mb-2" role="status" aria-live="polite">
 									Use the arrow keys or buttons to dodge obstacles and collect coins.
 								</p>
@@ -251,6 +257,7 @@
 	<script th:src="@{vendor/chart.js/Chart.min.js}"></script>
 
 	<!-- Page level custom scripts -->
+	<script th:src="@{/js/runner-character.js}"></script>
 	<script th:src="@{/js/games.js}"></script>
 </body>
 
