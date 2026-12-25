@@ -186,6 +186,19 @@ class AdminWithdrawalWebTest {
         assertTrue(html.contains("Phishing and impersonation"));
         assertTrue(html.contains("id=\"scamSearch\""));
         assertTrue(html.contains("id=\"scamCategory\""));
+        assertTrue(html.contains("id=\"historicalCasesTitle\""));
+        assertTrue(html.contains("Charles Ponzi"));
+        assertTrue(html.contains("BitConnect"));
+        assertTrue(html.contains("Finiko"));
+        assertTrue(html.contains("href=\"/ponzi-university#case-01\""));
+        assertTrue(html.contains("href=\"/ponzi-university#case-10\""));
+        assertEquals(10, html.split("<a class=\"ponzi-world-marker", -1).length - 1);
+        int topAd = html.indexOf("id=\"scamExplorerTopAd\"");
+        int searchTools = html.indexOf("id=\"scamExplorerToolsTitle\"");
+        int worldMap = html.indexOf("id=\"world-map-title\"");
+        int bottomAd = html.indexOf("id=\"scamExplorerBottomAd\"");
+        assertTrue(topAd >= 0 && topAd < searchTools);
+        assertTrue(worldMap > searchTools && bottomAd > worldMap);
     }
 
     @Test
@@ -337,9 +350,10 @@ class AdminWithdrawalWebTest {
         assertTrue(html.contains("data-ad-slot=\"2465731755\""));
         assertTrue(html.indexOf("Offerwall") < html.indexOf("data-ad-slot=\"2465731755\""));
         int quizHeading = html.indexOf("Crypto quick quiz");
-        int quizColumnAd = html.indexOf("data-ad-slot=\"6133283488\"");
-        assertTrue(quizHeading >= 0 && quizColumnAd > quizHeading);
-        assertTrue(html.contains("class=\"dashboard-ad-slot text-center\""));
+        assertTrue(quizHeading >= 0);
+        assertFalse(html.contains("data-ad-slot=\"6133283488\""));
+        assertTrue(html.split(Pattern.quote("class=\"col-lg-6 mb-4 d-flex flex-column\""), -1).length - 1 >= 2);
+        assertTrue(html.split(Pattern.quote("class=\"card shadow mb-4 flex-grow-1\""), -1).length - 1 >= 2);
         assertTrue(html.contains("new IntersectionObserver"));
         assertEquals(1, html.split(Pattern.quote("adsbygoogle.js?client=ca-pub-3177939731250769"), -1).length - 1);
         assertTrue(html.contains("id=\"themeToggle\""));

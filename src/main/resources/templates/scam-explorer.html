@@ -12,6 +12,7 @@
 		rel="stylesheet">
 	<link th:href="@{/css/sb-admin-2.css}" rel="stylesheet">
 	<link th:href="@{/css/user-dark-mode.css}" rel="stylesheet">
+	<link th:href="@{/css/ponzi-university.css}" rel="stylesheet">
 </head>
 
 <body id="page-top">
@@ -33,9 +34,39 @@
 
 					<div th:replace="~{fragments/summary}"></div>
 
+					<div class="row">
+						<div class="col-12 mb-4">
+							<div id="scamExplorerTopAd" class="aads-ad-slot">
+								<iframe title="Advertisement" data-aa="2462874"
+									src="https://acceptable.a-ads.com/2462874/?size=Adaptive"
+									style="border: 0; padding: 0; width: 70%; max-width: 100%; height: auto; overflow: hidden; display: block; margin: auto"></iframe>
+							</div>
+						</div>
+					</div>
+
 					<div class="alert alert-info" role="note">
 						This guide is educational, not legal or financial advice. Scam patterns can overlap, and a warning sign alone does not prove fraud.
 					</div>
+
+					<section class="card shadow-sm ponzi-map-card mb-4" aria-labelledby="historicalCasesTitle">
+						<div class="card-body">
+							<div class="ponzi-section-kicker">Ponzi University</div>
+							<h2 id="historicalCasesTitle">Explore the historical cases</h2>
+							<p class="text-muted">Compare these ten case studies with the warning signs in this guide. The examples are not all the same type of fraud, and no single pattern applies to every case.</p>
+							<ol class="ponzi-map">
+								<li><a th:href="@{/ponzi-university#case-01}"><span class="ponzi-map-number">01</span><span class="ponzi-map-label">Charles Ponzi<small>1919-1920 · United States</small></span></a></li>
+								<li><a th:href="@{/ponzi-university#case-02}"><span class="ponzi-map-number">02</span><span class="ponzi-map-label">MMM<small>1994-1997 · Russia</small></span></a></li>
+								<li><a th:href="@{/ponzi-university#case-03}"><span class="ponzi-map-number">03</span><span class="ponzi-map-label">Tom Petters<small>1990s-2008 · United States</small></span></a></li>
+								<li><a th:href="@{/ponzi-university#case-04}"><span class="ponzi-map-number">04</span><span class="ponzi-map-label">Bernard Madoff<small>1990s-2008 · United States</small></span></a></li>
+								<li><a th:href="@{/ponzi-university#case-05}"><span class="ponzi-map-number">05</span><span class="ponzi-map-label">R. Allen Stanford<small>1990s-2009 · Antigua and the Caribbean</small></span></a></li>
+								<li><a th:href="@{/ponzi-university#case-06}"><span class="ponzi-map-number">06</span><span class="ponzi-map-label">Scott Rothstein<small>2005-2009 · United States</small></span></a></li>
+								<li><a th:href="@{/ponzi-university#case-07}"><span class="ponzi-map-number">07</span><span class="ponzi-map-label">Lou Pearlman<small>1980s-2008 · United States</small></span></a></li>
+								<li><a th:href="@{/ponzi-university#case-08}"><span class="ponzi-map-number">08</span><span class="ponzi-map-label">ZeekRewards<small>2011-2012 · United States</small></span></a></li>
+								<li><a th:href="@{/ponzi-university#case-09}"><span class="ponzi-map-number">09</span><span class="ponzi-map-label">BitConnect<small>2016-2018 · International / online</small></span></a></li>
+								<li><a th:href="@{/ponzi-university#case-10}"><span class="ponzi-map-number">10</span><span class="ponzi-map-label">Finiko<small>2018-2021 · Russia</small></span></a></li>
+							</ol>
+						</div>
+					</section>
 
 					<section class="card shadow mb-4" aria-labelledby="scamExplorerToolsTitle">
 						<div class="card-body">
@@ -164,6 +195,18 @@
 					<p id="noScamResults" class="alert alert-secondary" role="status" hidden>
 						No scam patterns match your search. Try a different term or category.
 					</p>
+
+					<div th:replace="~{fragments/ponzi-world-map :: worldMap}"></div>
+
+					<div class="row">
+						<div class="col-12 mb-4">
+							<div id="scamExplorerBottomAd" class="aads-ad-slot">
+								<iframe title="Advertisement" data-aa="2462874" loading="lazy"
+									src="https://acceptable.a-ads.com/2462874/?size=Adaptive"
+									style="border: 0; padding: 0; width: 70%; max-width: 100%; height: auto; overflow: hidden; display: block; margin: auto"></iframe>
+							</div>
+						</div>
+					</div>
 				</div>
 			</div>
 
