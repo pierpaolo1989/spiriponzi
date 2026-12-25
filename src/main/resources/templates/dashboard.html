@@ -314,6 +314,11 @@
 		margin-bottom: 14px;
 	}
 
+	.dashboard-ad-slot {
+		min-height: 250px;
+		width: 100%;
+	}
+
 	.claim-reward {
 		align-items: center;
 		background: linear-gradient(120deg, #f3f6ff, #e9fff7);
@@ -700,8 +705,8 @@
 					<div class="row">
 
 						<!-- Area Chart -->
-						<div class="col-lg-6 mb-4">
-							<div class="card shadow mb-4">
+						<div class="col-lg-6 mb-4 d-flex flex-column">
+							<div class="card shadow mb-4 flex-grow-1">
 								<div
 									class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
 									<h6 class="m-0 font-weight-bold text-primary">Roll the faucet</h6>
@@ -729,23 +734,19 @@
 										<div class="claim-hourly-message text-center">
 											<span><strong>You can claim every hour !!!</strong></span>
 										</div>
-										<!-- TEST -->
-										<ins class="adsbygoogle"
-											 style="display:block"
+										<ins class="adsbygoogle dashboard-adsense-slot"
+											 style="display:block; min-height:250px"
 											 data-ad-client="ca-pub-3177939731250769"
 											 data-ad-slot="2406285334"
 											 data-ad-format="auto"
 											 data-full-width-responsive="true"></ins>
-										<script>
-											(adsbygoogle = window.adsbygoogle || []).push({});
-										</script>
 									</div>
 								</div>
 							</div>
 						</div>
 
-						<div class="col-lg-6 mb-4">
-							<div class="card shadow mb-4">
+						<div class="col-lg-6 mb-4 d-flex flex-column">
+							<div class="card shadow mb-4 flex-grow-1">
 								<div
 									class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
 									<h6 class="m-0 font-weight-bold text-primary">Crypto quick quiz</h6>
@@ -775,6 +776,15 @@
 										<p class="quiz-hint mb-0">Pick an answer to reveal a quick explanation.</p>
 									</div>
 								</div>
+							</div>
+							<div class="dashboard-ad-slot text-center">
+								<!-- test-homepgae-spiriponzi -->
+								<ins class="adsbygoogle dashboard-adsense-slot"
+									 style="display:block; min-height:250px"
+									 data-ad-client="ca-pub-3177939731250769"
+									 data-ad-slot="6133283488"
+									 data-ad-format="auto"
+									 data-full-width-responsive="true"></ins>
 							</div>
 						</div>
 					</div>
@@ -1392,6 +1402,33 @@ function register(event) {
     });
 }
 
+</script>
+<script>
+	(() => {
+		const adSlots = document.querySelectorAll('.dashboard-adsense-slot');
+		const requestAd = slot => {
+			if (slot.dataset.adsenseRequested === 'true' || window.adsbygoogleScriptLoadFailed) {
+				return;
+			}
+			slot.dataset.adsenseRequested = 'true';
+			(window.adsbygoogle = window.adsbygoogle || []).push({});
+		};
+
+		if (!('IntersectionObserver' in window)) {
+			adSlots.forEach(requestAd);
+			return;
+		}
+
+		const observer = new IntersectionObserver(entries => {
+			entries.forEach(entry => {
+				if (entry.isIntersecting) {
+					requestAd(entry.target);
+					observer.unobserve(entry.target);
+				}
+			});
+		}, { rootMargin: '300px 0px' });
+		adSlots.forEach(slot => observer.observe(slot));
+	})();
 </script>
 	<script th:src="@{/js/adblock-notice.js}"></script>
 </body>

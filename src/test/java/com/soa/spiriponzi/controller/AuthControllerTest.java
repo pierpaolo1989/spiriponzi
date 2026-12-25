@@ -74,6 +74,15 @@ class AuthControllerTest {
     }
 
     @Test
+    void scamExplorerReturnsItsPrivateTemplateForTheAuthenticatedUser() {
+        ExtendedModelMap model = new ExtendedModelMap();
+
+        assertEquals("scam-explorer", controller.scamExplorer(model));
+        assertEquals(user, model.getAttribute("user"));
+        verify(userService).findByEmail(ControllerTestSupport.EMAIL);
+    }
+
+    @Test
     void loginFormConsumesFailedLoginNoticeFromSession() {
         ExtendedModelMap model = new ExtendedModelMap();
         MockHttpSession session = new MockHttpSession();

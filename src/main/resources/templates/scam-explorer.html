@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="utf-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+	<meta name="robots" content="noindex, nofollow">
+	<title>Spiriponzi - Scam Explorer</title>
+	<link rel="icon" type="image/x-icon" th:href="@{/img/favicon.ico}">
+	<link th:href="@{/vendor/fontawesome-free/css/all.min.css}" rel="stylesheet" type="text/css">
+	<link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i"
+		rel="stylesheet">
+	<link th:href="@{/css/sb-admin-2.css}" rel="stylesheet">
+	<link th:href="@{/css/user-dark-mode.css}" rel="stylesheet">
+</head>
+
+<body id="page-top">
+	<div id="wrapper">
+		<div th:replace="~{fragments/sidebar}"></div>
+
+		<div id="content-wrapper" class="d-flex flex-column">
+			<div id="content">
+				<div th:replace="~{fragments/navbar}"></div>
+
+				<div class="container-fluid">
+					<div class="d-sm-flex align-items-center justify-content-between mb-4">
+						<div>
+							<div class="small text-uppercase font-weight-bold text-primary mb-1">Private learning guide</div>
+							<h1 class="h3 mb-1 text-gray-800">Scam Explorer</h1>
+							<p class="text-muted mb-0">Explore common fraud patterns, their warning signs and practical ways to check a claim.</p>
+						</div>
+					</div>
+
+					<div th:replace="~{fragments/summary}"></div>
+
+					<div class="alert alert-info" role="note">
+						This guide is educational, not legal or financial advice. Scam patterns can overlap, and a warning sign alone does not prove fraud.
+					</div>
+
+					<section class="card shadow mb-4" aria-labelledby="scamExplorerToolsTitle">
+						<div class="card-body">
+							<h2 class="h5 font-weight-bold text-primary" id="scamExplorerToolsTitle">Find a pattern</h2>
+							<div class="form-row">
+								<div class="form-group col-md-8">
+									<label for="scamSearch">Search by name, tactic or warning sign</label>
+									<input class="form-control" id="scamSearch" type="search"
+										placeholder="For example: guaranteed returns or recovery fee">
+								</div>
+								<div class="form-group col-md-4">
+									<label for="scamCategory">Filter by category</label>
+									<select class="form-control" id="scamCategory">
+										<option value="all">All categories</option>
+										<option value="investment">Investment</option>
+										<option value="crypto">Crypto</option>
+										<option value="social">Social engineering</option>
+										<option value="identity">Identity theft</option>
+										<option value="recovery">Recovery fraud</option>
+										<option value="jobs">Jobs and tasks</option>
+									</select>
+								</div>
+							</div>
+							<p class="small text-muted mb-0" id="scamResults" role="status" aria-live="polite"></p>
+						</div>
+					</section>
+
+					<div class="row" id="scamGrid">
+						<div class="col-lg-6 mb-4 scam-card" data-category="investment">
+							<article class="card shadow h-100">
+								<div class="card-body">
+									<span class="badge badge-primary mb-2">Investment</span>
+									<h2 class="h5 font-weight-bold">Ponzi-style investment fraud</h2>
+									<p><strong>How it works:</strong> money from newer participants is used to pay earlier participants, creating the appearance of investment returns.</p>
+									<p><strong>Warning signs:</strong> unusually steady or guaranteed returns, vague strategies, delayed withdrawals, or statements that cannot be independently checked.</p>
+									<p class="mb-0"><strong>Safer check:</strong> verify custody, audited statements and the source of profits with independent parties—not only documents supplied by the promoter.</p>
+								</div>
+							</article>
+						</div>
+
+						<div class="col-lg-6 mb-4 scam-card" data-category="investment">
+							<article class="card shadow h-100">
+								<div class="card-body">
+									<span class="badge badge-primary mb-2">Investment</span>
+									<h2 class="h5 font-weight-bold">Pyramid and recruitment schemes</h2>
+									<p><strong>How it works:</strong> participants are rewarded mainly for recruiting others rather than selling useful products to real customers.</p>
+									<p><strong>Warning signs:</strong> large upfront purchases, income claims based on team size, or pressure to recruit friends and family.</p>
+									<p class="mb-0"><strong>Safer check:</strong> read the compensation plan and ask whether the business can survive on external customer sales without continual recruitment.</p>
+								</div>
+							</article>
+						</div>
+
+						<div class="col-lg-6 mb-4 scam-card" data-category="social">
+							<article class="card shadow h-100">
+								<div class="card-body">
+									<span class="badge badge-info mb-2">Social engineering</span>
+									<h2 class="h5 font-weight-bold">Relationship-led investment scams</h2>
+									<p><strong>How it works:</strong> a scammer builds trust over time, then steers the conversation toward an investment site or wallet they control.</p>
+									<p><strong>Warning signs:</strong> a new online contact offers secret investment tips, asks you to install an unfamiliar app, or discourages independent advice.</p>
+									<p class="mb-0"><strong>Safer check:</strong> do not send money to someone you have not independently verified; check platforms and wallet ownership outside links they provide.</p>
+								</div>
+							</article>
+						</div>
+
+						<div class="col-lg-6 mb-4 scam-card" data-category="crypto">
+							<article class="card shadow h-100">
+								<div class="card-body">
+									<span class="badge badge-warning mb-2">Crypto</span>
+									<h2 class="h5 font-weight-bold">Fake trading bots and cloud mining</h2>
+									<p><strong>How it works:</strong> a service claims that a private algorithm or mining operation generates predictable returns, while its activity and assets cannot be verified.</p>
+									<p><strong>Warning signs:</strong> fixed daily profits, secret methods, unverifiable mining capacity, or withdrawals that require more deposits.</p>
+									<p class="mb-0"><strong>Safer check:</strong> verify the company, custody and transaction history independently; never treat screenshots or a functioning dashboard as proof of real assets.</p>
+								</div>
+							</article>
+						</div>
+
+						<div class="col-lg-6 mb-4 scam-card" data-category="crypto">
+							<article class="card shadow h-100">
+								<div class="card-body">
+									<span class="badge badge-warning mb-2">Crypto</span>
+									<h2 class="h5 font-weight-bold">Rug pulls and liquidity exits</h2>
+									<p><strong>How it works:</strong> token promoters attract buyers, then insiders remove liquidity, sell their holdings or use privileged contract controls to leave others unable to exit.</p>
+									<p><strong>Warning signs:</strong> anonymous control, concentrated token ownership, unaudited contract permissions, or liquidity and lock claims that cannot be verified on-chain.</p>
+									<p class="mb-0"><strong>Safer check:</strong> inspect the contract and holder distribution using independent tools. An audit or a liquidity lock reduces some risks but does not guarantee safety.</p>
+								</div>
+							</article>
+						</div>
+
+						<div class="col-lg-6 mb-4 scam-card" data-category="identity">
+							<article class="card shadow h-100">
+								<div class="card-body">
+									<span class="badge badge-danger mb-2">Identity theft</span>
+									<h2 class="h5 font-weight-bold">Phishing and impersonation</h2>
+									<p><strong>How it works:</strong> messages or websites imitate a trusted service to steal passwords, payment details or wallet recovery phrases.</p>
+									<p><strong>Warning signs:</strong> urgent account warnings, lookalike domains, unexpected attachments, or requests for a seed phrase or one-time code.</p>
+									<p class="mb-0"><strong>Safer check:</strong> open the official app or type the known address yourself. A legitimate support agent should never ask for your recovery phrase.</p>
+								</div>
+							</article>
+						</div>
+
+						<div class="col-lg-6 mb-4 scam-card" data-category="recovery">
+							<article class="card shadow h-100">
+								<div class="card-body">
+									<span class="badge badge-secondary mb-2">Recovery fraud</span>
+									<h2 class="h5 font-weight-bold">Advance-fee and fake recovery scams</h2>
+									<p><strong>How it works:</strong> someone promises a prize, loan, refund or recovery of lost funds but demands an upfront “tax”, release fee or service charge.</p>
+									<p><strong>Warning signs:</strong> guaranteed recovery, unsolicited contact after a loss, pressure to pay in crypto, or repeated new fees after each payment.</p>
+									<p class="mb-0"><strong>Safer check:</strong> do not pay to unlock money or recover crypto. Contact your bank, platform or law-enforcement agency through independently verified channels.</p>
+								</div>
+							</article>
+						</div>
+
+						<div class="col-lg-6 mb-4 scam-card" data-category="jobs">
+							<article class="card shadow h-100">
+								<div class="card-body">
+									<span class="badge badge-success mb-2">Jobs and tasks</span>
+									<h2 class="h5 font-weight-bold">Fake job and task schemes</h2>
+									<p><strong>How it works:</strong> simple online tasks appear to earn commissions, but the worker is asked to deposit money to unlock tasks or withdraw a displayed balance.</p>
+									<p><strong>Warning signs:</strong> pay-to-work requirements, deposits to “recharge” an account, or commissions that exist only on an unfamiliar platform.</p>
+									<p class="mb-0"><strong>Safer check:</strong> verify the employer independently and never pay a fee or deposit to receive wages you have supposedly earned.</p>
+								</div>
+							</article>
+						</div>
+					</div>
+
+					<p id="noScamResults" class="alert alert-secondary" role="status" hidden>
+						No scam patterns match your search. Try a different term or category.
+					</p>
+				</div>
+			</div>
+
+			<div th:replace="~{fragments/footer}"></div>
+		</div>
+	</div>
+
+	<a class="scroll-to-top rounded" href="#page-top" aria-label="Scroll to top">
+		<i class="fas fa-angle-up" aria-hidden="true"></i>
+	</a>
+
+	<script th:src="@{/vendor/jquery/jquery.min.js}"></script>
+	<script th:src="@{/vendor/bootstrap/js/bootstrap.bundle.min.js}"></script>
+	<script th:src="@{/vendor/jquery-easing/jquery.easing.min.js}"></script>
+	<script th:src="@{/js/sb-admin-2.min.js}"></script>
+	<script>
+		(() => {
+			const search = document.getElementById('scamSearch');
+			const category = document.getElementById('scamCategory');
+			const cards = Array.from(document.querySelectorAll('.scam-card'));
+			const results = document.getElementById('scamResults');
+			const emptyState = document.getElementById('noScamResults');
+
+			function filterScams() {
+				const query = search.value.trim().toLocaleLowerCase();
+				const selectedCategory = category.value;
+				let visibleCount = 0;
+
+				cards.forEach(card => {
+					const matchesCategory = selectedCategory === 'all'
+						|| card.dataset.category === selectedCategory;
+					const matchesSearch = card.textContent.toLocaleLowerCase().includes(query);
+					card.hidden = !matchesCategory || !matchesSearch;
+					if (!card.hidden) {
+						visibleCount += 1;
+					}
+				});
+
+				results.textContent = `${visibleCount} of ${cards.length} scam patterns shown.`;
+				emptyState.hidden = visibleCount > 0;
+			}
+
+			search.addEventListener('input', filterScams);
+			category.addEventListener('change', filterScams);
+			filterScams();
+		})();
+	</script>
+</body>
+</html>

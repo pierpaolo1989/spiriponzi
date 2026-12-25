@@ -269,6 +269,14 @@ public class AuthController {
 		return "academy";
 	}
 
+	@GetMapping("/scam-explorer")
+	public String scamExplorer(Model model) {
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		final User user = userService.findByEmail(authentication.getName());
+		model.addAttribute("user", user);
+		return "scam-explorer";
+	}
+
 	@GetMapping("/withdraw-requests")
 	public String withdrawRequests(Model model) {
 		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();

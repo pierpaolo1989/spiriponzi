@@ -170,6 +170,25 @@ class AdminWithdrawalWebTest {
     }
 
     @Test
+    void scamExplorerIsPrivateAndLetsUsersExploreScamPatterns() throws Exception {
+        mvc.perform(get("/scam-explorer").servletPath("/scam-explorer"))
+                .andExpect(status().is3xxRedirection());
+
+        User user = User.builder().id(1L).email("test").userStats(UserStats.builder().build()).build();
+        when(userService.findByEmail("test")).thenReturn(user);
+        String html = mvc.perform(get("/scam-explorer").servletPath("/scam-explorer")
+                        .session(session("ROLE_USER")))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+
+        assertTrue(html.contains("<meta name=\"robots\" content=\"noindex, nofollow\">"));
+        assertTrue(html.contains("<title>Spiriponzi - Scam Explorer</title>"));
+        assertTrue(html.contains("Ponzi-style investment fraud"));
+        assertTrue(html.contains("Phishing and impersonation"));
+        assertTrue(html.contains("id=\"scamSearch\""));
+        assertTrue(html.contains("id=\"scamCategory\""));
+    }
+
+    @Test
     void earnwallPostbackIsPublicAndDoesNotRequireCsrf() throws Exception {
         mvc.perform(post("/earnwall/postback").servletPath("/earnwall/postback")
                         .contentType(MediaType.APPLICATION_FORM_URLENCODED)
@@ -317,6 +336,12 @@ class AdminWithdrawalWebTest {
         assertTrue(html.contains("class=\"nav-item d-none d-lg-block px-3 py-2 sidebar-ad\""));
         assertTrue(html.contains("data-ad-slot=\"2465731755\""));
         assertTrue(html.indexOf("Offerwall") < html.indexOf("data-ad-slot=\"2465731755\""));
+        int quizHeading = html.indexOf("Crypto quick quiz");
+        int quizColumnAd = html.indexOf("data-ad-slot=\"6133283488\"");
+        assertTrue(quizHeading >= 0 && quizColumnAd > quizHeading);
+        assertTrue(html.contains("class=\"dashboard-ad-slot text-center\""));
+        assertTrue(html.contains("new IntersectionObserver"));
+        assertEquals(1, html.split(Pattern.quote("adsbygoogle.js?client=ca-pub-3177939731250769"), -1).length - 1);
         assertTrue(html.contains("id=\"themeToggle\""));
         assertTrue(html.contains("/css/user-dark-mode.css"));
         assertTrue(html.contains("spiriponzi.theme"));
@@ -325,11 +350,16 @@ class AdminWithdrawalWebTest {
         int networkHeading = html.indexOf("<div class=\"sidebar-heading\">Network</div>");
         int reportLink = html.indexOf("href=\"/report\"");
         int affiliateLink = html.indexOf("href=\"/affiliate\"");
+        int scamExplorerLink = html.indexOf("href=\"/scam-explorer\"");
         int exploreMenu = html.indexOf("data-target=\"#collapsePages\"");
         int exploreEnd = html.indexOf("</li>", html.indexOf("id=\"collapsePages\""));
         int offerwallLink = html.indexOf("href=\"/offerwall\"");
-        assertTrue(academyLink < offerwallLink && offerwallLink < networkHeading);
-        assertTrue(exploreMenu < affiliateLink && affiliateLink < reportLink && reportLink < exploreEnd);
+        int dividerAfterOfferwall = html.indexOf("<hr class=\"sidebar-divider\">", offerwallLink);
+        assertTrue(academyLink < offerwallLink && offerwallLink < reportLink
+                && reportLink < dividerAfterOfferwall && dividerAfterOfferwall < networkHeading);
+        assertTrue(networkHeading < exploreMenu && exploreMenu < affiliateLink
+                && affiliateLink < scamExplorerLink && scamExplorerLink < exploreEnd);
+        assertFalse(html.substring(exploreMenu, exploreEnd).contains("href=\"/report\""));
         int advertisement = html.indexOf("data-aa=\"2462874\"");
         int footer = html.indexOf("<footer class=\"sticky-footer");
         assertTrue(advertisement >= 0 && footer > advertisement);
