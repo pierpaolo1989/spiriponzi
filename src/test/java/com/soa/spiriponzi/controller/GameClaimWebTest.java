@@ -84,4 +84,23 @@ class GameClaimWebTest {
 
         verify(claimService).stopGameActivity("player");
     }
+
+    @Test
+    void runnerCoinAwardRequiresCsrfAndUsesAuthenticatedAccount() throws Exception {
+        when(claimService.awardRunnerCoin("player"))
+                .thenReturn(UserStatsDto.builder().annualPoints(51).monthlyPoints(1).build());
+
+        mvc.perform(post("/claims/game/runner-coin").servletPath("/claims/game/runner-coin")
+                        .with(user("player").roles("USER")))
+                .andExpect(status().isForbidden());
+
+        mvc.perform(post("/claims/game/runner-coin").servletPath("/claims/game/runner-coin")
+                        .with(user("player").roles("USER")).with(csrf().asHeader())
+                        .param("email", "other").param("amount", "999999"))
+                .andExpect(status().isOk())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
+                        .jsonPath("$.annualPoints").value(51));
+
+        verify(claimService).awardRunnerCoin("player");
+    }
 }

@@ -39,7 +39,9 @@ import lombok.RequiredArgsConstructor;
 public class ClaimServiceImpl implements ClaimService {
 
 	private static final int GAME_CLAIM_AMOUNT = 50;
+	private static final int RUNNER_COIN_POINTS = 1;
 	private static final long GAME_CLAIM_INTERVAL_SECONDS = 60 * 60;
+	private static final long RUNNER_COIN_MIN_GAP_SECONDS = 5;
 	private static final long GAME_ACTIVITY_MIN_GAP_SECONDS = 5;
 	private static final long GAME_ACTIVITY_MAX_GAP_SECONDS = 30;
 	private static final Set<String> GAME_MODES = Set.of("stocks", "crypto", "runner");
@@ -204,14 +206,52 @@ public class ClaimServiceImpl implements ClaimService {
 		clearGameActivity(userStats);
 		userStatsRepository.save(userStats);
 
-		return UserStatsDto.builder()
-				.annualPoints(userStats.getAnnualPoints())
-				.monthlyPoints(userStats.getMonthlyPoints())
-				.numberOfClaims(userStats.getNumberOfClaims())
-				.withdrawals(Math.toIntExact(withdrawRepository.countByUserEmailAndStatusIn(email,
-						List.of(WithdrawStatus.APPROVED.name(), WithdrawStatus.COMPLETED.name()))))
-				.lastRequest(userStats.getLastRequest())
-				.build();
+		return userStatsDto(email, userStats);
+	}
+
+	@Override
+	@Transactional
+	public UserStatsDto awardRunnerCoin(String email) {
+		UserStats userStats = getOrCreateLockedStats(email);
+		LocalDateTime now = LocalDateTime.now();
+		LocalDateTime lastActivityAt = userStats.getLastGameActivityAt();
+		long activityAgeSeconds = lastActivityAt == null
+				? -1 : Duration.between(lastActivityAt, now).getSeconds();
+		if (!"runner".equals(userStats.getActiveGameMode())
+				|| activityAgeSeconds < 0 || activityAgeSeconds > GAME_ACTIVITY_MAX_GAP_SECONDS) {
+			throw new ResponseStatusException(HttpStatus.CONFLICT, "Runner activity is not active");
+		}
+
+		LocalDateTime lastAwardAt = userStats.getLastRunnerCoinAwardAt();
+		if (lastAwardAt != null
+				&& Duration.between(lastAwardAt, now).getSeconds() < RUNNER_COIN_MIN_GAP_SECONDS) {
+			throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
+					"Wait before collecting another Spiriponzi Coin");
+		}
+
+		User user = userRepository.findByEmail(email);
+		if (user == null) {
+			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found");
+		}
+
+		LocalDateTime monthStart = now.toLocalDate().withDayOfMonth(1).atStartOfDay();
+		boolean hasPointsThisMonth = claimRepository.existsByUserEmailAndDateRequestBetween(
+				email, monthStart, now);
+		claimRepository.save(Claim.builder()
+				.user(user)
+				.dateRequest(now)
+				.amount(RUNNER_COIN_POINTS)
+				.build());
+
+		userStats.setAnnualPoints(Math.addExact(userStats.getAnnualPoints(), RUNNER_COIN_POINTS));
+		userStats.setMonthlyPoints(hasPointsThisMonth
+				? Math.addExact(userStats.getMonthlyPoints(), RUNNER_COIN_POINTS)
+				: RUNNER_COIN_POINTS);
+		userStats.setNumberOfClaims(Math.addExact(userStats.getNumberOfClaims(), 1));
+		userStats.setLastRunnerCoinAwardAt(now);
+		userStatsRepository.save(userStats);
+
+		return userStatsDto(email, userStats);
 	}
 
 	private UserStats getOrCreateLockedStats(String email) {
@@ -244,6 +284,17 @@ public class ClaimServiceImpl implements ClaimService {
 		long remainingSeconds = GAME_CLAIM_INTERVAL_SECONDS - activeSeconds;
 		return new GameClaimProgressDto(
 				activeSeconds, GAME_CLAIM_INTERVAL_SECONDS, remainingSeconds, remainingSeconds == 0);
+	}
+
+	private UserStatsDto userStatsDto(String email, UserStats userStats) {
+		return UserStatsDto.builder()
+				.annualPoints(userStats.getAnnualPoints())
+				.monthlyPoints(userStats.getMonthlyPoints())
+				.numberOfClaims(userStats.getNumberOfClaims())
+				.withdrawals(Math.toIntExact(withdrawRepository.countByUserEmailAndStatusIn(email,
+						List.of(WithdrawStatus.APPROVED.name(), WithdrawStatus.COMPLETED.name()))))
+				.lastRequest(userStats.getLastRequest())
+				.build();
 	}
 
 	private int gamePlaySeconds(UserStats userStats) {

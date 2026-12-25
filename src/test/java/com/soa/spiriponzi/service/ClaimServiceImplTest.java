@@ -311,6 +311,71 @@ class ClaimServiceImplTest {
     }
 
     @Test
+    void runnerCoinCreditsOnePointAndPersistsClaimWhileRunnerIsActive() {
+        String email = "player@example.com";
+        User user = User.builder().id(1L).email(email).build();
+        UserStats stats = UserStats.builder()
+                .annualPoints(100)
+                .monthlyPoints(20)
+                .numberOfClaims(3)
+                .activeGameMode("runner")
+                .lastGameActivityAt(LocalDateTime.now().minusSeconds(10))
+                .build();
+        when(userStatsRepository.findWithLockByUserEmail(email)).thenReturn(Optional.of(stats));
+        when(userRepository.findByEmail(email)).thenReturn(user);
+        when(claimRepository.existsByUserEmailAndDateRequestBetween(
+                eq(email), any(LocalDateTime.class), any(LocalDateTime.class))).thenReturn(true);
+
+        var result = claimService.awardRunnerCoin(email);
+
+        Claim claim = captureSavedClaim();
+        assertEquals(1, claim.getAmount());
+        assertEquals(user, claim.getUser());
+        assertEquals(101, stats.getAnnualPoints());
+        assertEquals(21, stats.getMonthlyPoints());
+        assertEquals(4, stats.getNumberOfClaims());
+        assertNotNull(stats.getLastRunnerCoinAwardAt());
+        assertEquals(101, result.getAnnualPoints());
+        assertEquals(21, result.getMonthlyPoints());
+        verify(userStatsRepository).save(stats);
+    }
+
+    @Test
+    void runnerCoinAwardRequiresRecentRunnerActivity() {
+        String email = "player@example.com";
+        UserStats stats = UserStats.builder()
+                .activeGameMode("stocks")
+                .lastGameActivityAt(LocalDateTime.now())
+                .build();
+        when(userStatsRepository.findWithLockByUserEmail(email)).thenReturn(Optional.of(stats));
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class, () -> claimService.awardRunnerCoin(email));
+
+        assertEquals(409, exception.getStatusCode().value());
+        verify(claimRepository, never()).save(any(Claim.class));
+        verify(userStatsRepository, never()).save(stats);
+    }
+
+    @Test
+    void runnerCoinAwardEnforcesFiveSecondCooldown() {
+        String email = "player@example.com";
+        UserStats stats = UserStats.builder()
+                .activeGameMode("runner")
+                .lastGameActivityAt(LocalDateTime.now())
+                .lastRunnerCoinAwardAt(LocalDateTime.now().minusSeconds(3))
+                .build();
+        when(userStatsRepository.findWithLockByUserEmail(email)).thenReturn(Optional.of(stats));
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class, () -> claimService.awardRunnerCoin(email));
+
+        assertEquals(429, exception.getStatusCode().value());
+        verify(claimRepository, never()).save(any(Claim.class));
+        verify(userStatsRepository, never()).save(stats);
+    }
+
+    @Test
     void gameClaimProgressReadDoesNotLockOrCreateStats() {
         String email = "player@example.com";
         when(userStatsRepository.findByUserEmail(email)).thenReturn(Optional.empty());

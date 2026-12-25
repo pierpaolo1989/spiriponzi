@@ -16,6 +16,7 @@ public interface ClaimRepository  extends JpaRepository<Claim, Long> {
 	List<Claim> findTop10ByUserEmailOrderByDateRequestDesc(String email);
 	List<Claim> findByUserEmailAndDateRequestBetweenOrderByDateRequestAsc(
 			String email, LocalDateTime start, LocalDateTime end);
+	boolean existsByUserEmailAndDateRequestBetween(String email, LocalDateTime start, LocalDateTime end);
 	boolean existsByExternalTransactionId(String externalTransactionId);
 	Optional<Claim> findByExternalTransactionId(String externalTransactionId);
 

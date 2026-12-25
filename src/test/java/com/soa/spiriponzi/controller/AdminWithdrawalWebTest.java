@@ -324,11 +324,12 @@ class AdminWithdrawalWebTest {
         int academyLink = html.indexOf("href=\"/academy\"");
         int networkHeading = html.indexOf("<div class=\"sidebar-heading\">Network</div>");
         int reportLink = html.indexOf("href=\"/report\"");
+        int affiliateLink = html.indexOf("href=\"/affiliate\"");
         int exploreMenu = html.indexOf("data-target=\"#collapsePages\"");
         int exploreEnd = html.indexOf("</li>", html.indexOf("id=\"collapsePages\""));
         int offerwallLink = html.indexOf("href=\"/offerwall\"");
         assertTrue(academyLink < offerwallLink && offerwallLink < networkHeading);
-        assertTrue(exploreMenu < reportLink && reportLink < exploreEnd);
+        assertTrue(exploreMenu < affiliateLink && affiliateLink < reportLink && reportLink < exploreEnd);
         int advertisement = html.indexOf("data-aa=\"2462874\"");
         int footer = html.indexOf("<footer class=\"sticky-footer");
         assertTrue(advertisement >= 0 && footer > advertisement);
@@ -502,7 +503,7 @@ class AdminWithdrawalWebTest {
         String html = page.getResponse().getContentAsString();
         assertTrue(html.contains("PayPal"));
         assertTrue(html.contains("id=\"trustpilot-invitation\""));
-        assertTrue(html.contains("href=\"https://www.trustpilot.com/evaluate/spiriponzi.cloud\""));
+        assertTrue(html.contains("href=\"https://www.trustpilot.com/review/spiriponzi.cloud\""));
         assertTrue(html.contains("Reviews are optional and do not affect fees or rewards."));
         assertTrue(html.contains("href=\"/img/favicon.ico\""));
         assertTrue(html.contains("data-paypal=\"pay@example.com\""));

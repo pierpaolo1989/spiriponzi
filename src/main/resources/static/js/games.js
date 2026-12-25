@@ -3,6 +3,7 @@
 
 	const ACTIVITY_URL = '/claims/game/activity';
 	const CLAIM_URL = '/claims/game';
+	const RUNNER_COIN_URL = '/claims/game/runner-coin';
 	const PROGRESS_URL = '/claims/game/status';
 	const STOP_URL = '/claims/game/stop';
 	const ROUND_SECONDS = 12;
@@ -102,6 +103,16 @@
 			? 'Reward ready: claim your 50 points.'
 			: `${formatDuration(activeSeconds)} of 60m active play completed.`;
 		renderModeButtons();
+	}
+
+	function renderUserStats(stats) {
+		[['monthlyPoints', stats.monthlyPoints], ['annualPoints', stats.annualPoints],
+			['numberOfClaims', stats.numberOfClaims]].forEach(([id, value]) => {
+			const element = document.getElementById(id);
+			if (element) {
+				element.textContent = String(value);
+			}
+		});
 	}
 
 	function renderModeButtons() {
@@ -561,7 +572,18 @@
 						state.spriponziCoins += 1;
 						state.coins += 1;
 						elements.runnerBrandScore.textContent = String(state.spriponziCoins);
-						elements.runnerMessage.textContent = 'Rare find! You collected a Spiriponzi Coin.';
+						elements.runnerMessage.textContent = 'Spiriponzi Coin collected. Crediting 1 point...';
+						postForm(RUNNER_COIN_URL, {})
+							.then(renderUserStats)
+							.then(() => {
+								elements.runnerMessage.textContent =
+									'Spiriponzi Coin collected: 1 point added to your balance.';
+							})
+							.catch(error => {
+								console.error('Could not credit Spiriponzi Coin:', error);
+								elements.runnerMessage.textContent =
+									'Coin collected for the game score, but its point could not be credited. Keep the runner active and try again with another coin.';
+							});
 					} else {
 						state.coins += 1;
 					}
@@ -1031,13 +1053,7 @@
 				throw new Error(`Claim failed with status ${response.status}.`);
 			}
 			const stats = await response.json();
-			[['monthlyPoints', stats.monthlyPoints], ['annualPoints', stats.annualPoints],
-				['numberOfClaims', stats.numberOfClaims]].forEach(([id, value]) => {
-				const element = document.getElementById(id);
-				if (element) {
-					element.textContent = String(value);
-				}
-			});
+			renderUserStats(stats);
 			elements.claimMessage.textContent = '50 points added to your balance.';
 			elements.claimMessage.className = 'ml-2 small text-success';
 			await syncProgress();

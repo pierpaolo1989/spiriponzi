@@ -40,6 +40,8 @@ public class UserStats {
     @Column
     private LocalDateTime lastGameClaimAt;
     @Column
+    private LocalDateTime lastRunnerCoinAwardAt;
+    @Column
     private Integer gamePlaySeconds;
     @Column
     private LocalDateTime lastGameActivityAt;

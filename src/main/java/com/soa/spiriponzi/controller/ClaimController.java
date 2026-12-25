@@ -87,6 +87,12 @@ public class ClaimController {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         return claimService.startGameClaim(authentication.getName());
     }
+
+    @PostMapping("/game/runner-coin")
+    public UserStatsDto awardRunnerCoin() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return claimService.awardRunnerCoin(authentication.getName());
+    }
     
     @GetMapping
     public ResponseEntity<List<ClaimDto>> getClaims() {
