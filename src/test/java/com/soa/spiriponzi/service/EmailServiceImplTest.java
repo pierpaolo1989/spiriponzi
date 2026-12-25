@@ -13,6 +13,7 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -66,6 +67,8 @@ class EmailServiceImplTest {
         assertTrue(plainText.contains("affiliate/click/REF123"), plainText);
         String html = findTextPart(message, "text/html");
         assertTrue(html.contains("lang=\"en\""), html);
+        assertTrue(html.contains("Points earned this week"), html);
+        assertTrue(html.contains("background:#f2f4fa"), html);
         assertTrue(html.contains("December 13, 2026 at 5:00 PM CET"), html);
         assertTrue(html.contains("affiliate/click/REF123"), html);
     }
@@ -91,7 +94,7 @@ class EmailServiceImplTest {
     }
 
     @Test
-    void adminCampaignEmailSendsTheEditedContentAsPlainText() throws Exception {
+    void adminCampaignEmailSendsEditableContentAsStyledHtmlAndPlainText() throws Exception {
         Configuration configuration = mock(Configuration.class);
         JavaMailSender mailSender = mock(JavaMailSender.class);
         MimeMessage message = new MimeMessage(Session.getInstance(new Properties()));
@@ -99,15 +102,21 @@ class EmailServiceImplTest {
         EmailServiceImpl emailService = new EmailServiceImpl(configuration, mailSender);
         ReflectionTestUtils.setField(emailService, "fromAddress", "info@spiriponzi.cloud");
 
-        emailService.sendAdminCampaignEmail(
-                "recipient@example.com", "Campaign subject", "First line\n\nSecond line");
+        String body = "First line\n\nSecond line\nhttps://it.trustpilot.com/review/spiriponzi.cloud\n<script>bad</script>";
+        emailService.sendAdminCampaignEmail("recipient@example.com", "Campaign subject", body);
 
         verify(mailSender).send(message);
         message.saveChanges();
         assertEquals("recipient@example.com", message.getAllRecipients()[0].toString());
         assertEquals("Campaign subject", message.getSubject());
-        assertTrue(message.isMimeType("text/plain"));
-        assertEquals("First line\n\nSecond line", message.getContent());
+        assertTrue(message.isMimeType("multipart/mixed"));
+        assertEquals(body, findTextPart(message, "text/plain"));
+        String html = findTextPart(message, "text/html");
+        assertTrue(html.contains("background:#f2f4fa"), html);
+        assertTrue(html.contains("Campaign subject"), html);
+        assertTrue(html.contains("<a href=\"https://it.trustpilot.com/review/spiriponzi.cloud\""), html);
+        assertTrue(html.contains("&lt;script&gt;bad&lt;/script&gt;"), html);
+        assertFalse(html.contains("<script>bad</script>"), html);
     }
 
     private String findTextPart(Part part, String mimeType) throws Exception {

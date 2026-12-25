@@ -94,16 +94,20 @@ class AdminWithdrawalWebTest {
                 List.of(User.builder().id(7L).email("subscriber@example.com").enabled(true).build()));
         MockHttpSession adminSession = session("ROLE_ADMIN");
 
-        String html = mvc.perform(get("/admin/emails").session(adminSession))
+        String html = mvc.perform(get("/admin/emails").session(adminSession)
+                        .flashAttr("message", "Email inviata"))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         assertTrue(html.contains("subscriber@example.com"));
         assertTrue(html.contains("pierpaolo.ppdd@gmail.com"));
         assertTrue(html.contains("Steam cards and Spiriponzi Runner"));
+        assertTrue(html.contains("id=\"resultModal\""));
+        assertTrue(html.contains("Email inviata"));
+        assertFalse(html.contains("class=\"alert"));
 
         mvc.perform(post("/admin/emails/test").session(adminSession).with(csrf())
-                        .param("subject", "Test subject").param("body", "Test body"))
+                        .param("template", "updates").param("subject", "Test subject").param("body", "Test body"))
                 .andExpect(status().is3xxRedirection());
-        verify(adminEmailService).sendTest("Test subject", "Test body");
+        verify(adminEmailService).sendTest("updates", "Test subject", "Test body");
 
         mvc.perform(get("/admin/emails").session(session("ROLE_USER")))
                 .andExpect(status().isForbidden());

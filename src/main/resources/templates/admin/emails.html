@@ -46,9 +46,6 @@
 					<h1 class="h3 mb-1 text-gray-800">Invio email</h1>
 					<p class="mb-0 text-gray-600">Prepara un messaggio, invialo a iscritti attivi o prova prima l'email.</p>
 				</div>
-				<div th:if="${message}" class="alert alert-success" role="status" th:text="${message}"></div>
-				<div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
-
 				<form id="campaign-form" th:action="@{/admin/emails/send}" method="post">
 					<div class="row">
 						<div class="col-xl-8">
@@ -59,12 +56,16 @@
 								<div class="card-body">
 									<div class="form-group">
 										<label for="template">Template predefinito</label>
-										<select id="template" class="form-control">
+										<select id="template" name="template" class="form-control">
 											<option value="weekly">Recap settimanale</option>
 											<option value="trustpilot">Richiesta recensione Trustpilot</option>
 											<option value="updates">Novità: Steam card e Spiriponzi Runner</option>
 										</select>
-										<small class="form-text text-muted">Puoi modificare liberamente oggetto e testo prima dell'invio.</small>
+										<small class="form-text text-muted">
+											Puoi modificare liberamente oggetto e testo. Nel recap sono disponibili
+											{{weekStartingOn}}, {{pointsEarned}}, {{promoCode}}, {{promoCodeExpiresAt}},
+											{{promotionsUrl}} e {{referralUrl}}: vengono personalizzati per destinatario.
+										</small>
 									</div>
 									<div class="form-group">
 										<label for="subject">Oggetto</label>
@@ -134,6 +135,25 @@
 		</div>
 	</div>
 </div>
+<div class="modal fade" id="resultModal" tabindex="-1" role="dialog" aria-labelledby="resultModalTitle"
+	aria-hidden="true" th:if="${message != null or error != null}">
+	<div class="modal-dialog modal-dialog-centered" role="document">
+		<div class="modal-content">
+			<div class="modal-header" th:classappend="${error != null} ? 'bg-danger text-white' : 'bg-success text-white'">
+				<h5 class="modal-title" id="resultModalTitle"
+					th:text="${error != null} ? 'Invio non riuscito' : 'Operazione completata'"></h5>
+				<button type="button" class="close text-white"
+					data-dismiss="modal" aria-label="Chiudi">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body" role="status" th:text="${error != null ? error : message}"></div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-primary" data-dismiss="modal">Chiudi</button>
+			</div>
+		</div>
+	</div>
+</div>
 <script th:src="@{/vendor/jquery/jquery.min.js}"></script>
 <script th:src="@{/vendor/bootstrap/js/bootstrap.bundle.min.js}"></script>
 <script th:src="@{/js/sb-admin-2.min.js}"></script>
@@ -141,7 +161,7 @@
 	const campaignTemplates = {
 		weekly: {
 			subject: 'Your Spiriponzi weekly recap',
-			body: 'Hello!\n\nHere is your latest Spiriponzi weekly recap.\n\nLog in to your account to see what is new and continue earning points.\n\nThank you for being part of the community!\n\nThe Spiriponzi team'
+			body: 'Hello!\n\nHere is your Spiriponzi weekly recap for the week starting {{weekStartingOn}}.\n\nYou earned {{pointsEarned}} coins this week.\n\nYour 100-coin promo code:\n{{promoCode}}\n\nRedeem it at {{promotionsUrl}}. It is valid until {{promoCodeExpiresAt}} (Rome time) and can be redeemed once per account.\n\nInvite friends to join Spiriponzi and help grow the community:\n{{referralUrl}}\n\nThe Spiriponzi team'
 		},
 		trustpilot: {
 			subject: 'How is your experience with Spiriponzi?',
@@ -152,6 +172,8 @@
 			body: 'Hello!\n\nWe have added new ways to enjoy Spiriponzi:\n\n- Steam gift cards are now available as a points withdrawal option. Visit https://www.spiriponzi.cloud/withdraw-requests to see the available options.\n- Spiriponzi Runner is now available in the Games section: https://www.spiriponzi.cloud/games\n\nLog in and give them a try!\n\nThe Spiriponzi team'
 		}
 	};
+	const resultModal = document.getElementById('resultModal');
+	if (resultModal) $('#resultModal').modal('show');
 	const templateSelect = document.getElementById('template');
 	const subjectInput = document.getElementById('subject');
 	const bodyInput = document.getElementById('body');

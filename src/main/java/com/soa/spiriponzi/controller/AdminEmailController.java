@@ -29,11 +29,12 @@ public class AdminEmailController {
 
     @PostMapping("/admin/emails/test")
     public String sendTest(
+            @RequestParam String template,
             @RequestParam String subject,
             @RequestParam String body,
             RedirectAttributes flash) {
         try {
-            adminEmailService.sendTest(subject, body);
+            adminEmailService.sendTest(template, subject, body);
             flash.addFlashAttribute("message",
                     "Email di prova inviata a " + AdminEmailService.TEST_RECIPIENT + ".");
         } catch (IllegalArgumentException exception) {
@@ -48,11 +49,13 @@ public class AdminEmailController {
     @PostMapping("/admin/emails/send")
     public String sendToUsers(
             @RequestParam(required = false) List<Long> recipientIds,
+            @RequestParam String template,
             @RequestParam String subject,
             @RequestParam String body,
             RedirectAttributes flash) {
         try {
-            AdminEmailService.SendResult result = adminEmailService.sendToUsers(recipientIds, subject, body);
+            AdminEmailService.SendResult result =
+                    adminEmailService.sendToUsers(recipientIds, template, subject, body);
             String message = "Email inviate: " + result.sent() + ".";
             if (result.failed() > 0) {
                 message += " Invii non riusciti: " + result.failed() + ".";
