@@ -8,6 +8,13 @@
     <title>Spiriponzi - Withdrawals</title>
     <link rel="icon" type="image/x-icon" th:href="@{/img/favicon.ico}">
     <link th:href="@{/vendor/fontawesome-free/css/all.min.css}" rel="stylesheet">
+    <style>
+        .method-option { display: inline-flex; align-items: center; gap: .5rem; margin: 0 .5rem .5rem 0; }
+        .method-option[aria-pressed="true"] { box-shadow: 0 0 0 .2rem rgba(78, 115, 223, .5); }
+        .method-option .fab, .method-option .fas { font-size: 1.25rem; width: 1.5rem; text-align: center; }
+        .method-badge { display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; }
+        .status-badge { font-size: .85rem; padding: .4em .7em; border-radius: 999px; }
+    </style>
     <link th:href="@{/css/sb-admin-2.css}" rel="stylesheet">
     <link th:href="@{/css/user-dark-mode.css}" rel="stylesheet">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3177939731250769"
@@ -59,6 +66,13 @@
                             <label for="points">Points</label>
                             <input id="points" class="form-control mb-2" type="number" min="3000"
                                    th:attr="max=${user.userStats.annualPoints}" step="1" required>
+                            <p class="small text-muted mb-1">Accepted withdrawal methods</p>
+                            <div id="method-picker" class="mb-2" role="group" aria-label="Payment method">
+                                <button type="button" class="btn btn-outline-secondary method-option" data-method="BTC" aria-pressed="false"><i class="fab fa-bitcoin" style="color:#f7931a"></i> Bitcoin</button>
+                                <button type="button" class="btn btn-outline-secondary method-option" data-method="ETH" aria-pressed="false"><i class="fab fa-ethereum" style="color:#627eea"></i> Ethereum</button>
+                                <button type="button" class="btn btn-outline-secondary method-option" data-method="PAYPAL" aria-pressed="false"><i class="fab fa-paypal" style="color:#003087"></i> PayPal</button>
+                                <button type="button" class="btn btn-outline-secondary method-option" data-method="STEAM" aria-pressed="false"><i class="fab fa-steam" style="color:#1b2838"></i> Steam gift card</button>
+                            </div>
                             <label for="method">Payment method</label>
                             <select id="method" class="form-control mb-2" required>
                                 <option value="">Choose a payment method</option>
@@ -96,7 +110,7 @@
                         <div id="history-error" class="alert alert-danger" hidden>Could not load withdrawal history.</div>
                         <div id="trustpilot-invitation" class="alert alert-light border" hidden>
                             <p class="mb-2">Your withdrawal is complete. If you like, you can share your experience on Trustpilot. Reviews are optional and do not affect fees or rewards.</p>
-                            <a class="btn btn-outline-primary" href="https://www.trustpilot.com/review/spiriponzi.cloud"
+                            <a class="btn btn-outline-primary" href="https://it.trustpilot.com/review/spiriponzi.cloud"
                                target="_blank" rel="noopener noreferrer">Share your experience on Trustpilot</a>
                         </div>
                         <div class="table-responsive">
@@ -154,8 +168,59 @@
         quote.textContent = `Gross EUR ${(cents / 100).toFixed(2)}; fee EUR ${(fee / 100).toFixed(2)}; net EUR ${((cents - fee) / 100).toFixed(2)}.`;
     }
     points.addEventListener('input', updateQuote);
+    const METHODS = {
+        BTC: { label: 'Bitcoin', icon: 'fab fa-bitcoin', color: '#f7931a' },
+        ETH: { label: 'Ethereum', icon: 'fab fa-ethereum', color: '#627eea' },
+        PAYPAL: { label: 'PayPal', icon: 'fab fa-paypal', color: '#003087' },
+        STEAM: { label: 'Steam gift card', icon: 'fab fa-steam', color: '#1b2838' }
+    };
+    const STATUSES = {
+        PENDING: { label: 'Pending', classes: 'bg-warning text-dark', icon: 'fas fa-hourglass-half' },
+        APPROVED: { label: 'Approved', classes: 'bg-info text-dark', icon: 'fas fa-check' },
+        COMPLETED: { label: 'Completed', classes: 'bg-success', icon: 'fas fa-check-circle' },
+        REJECTED: { label: 'Rejected', classes: 'bg-danger', icon: 'fas fa-times-circle' }
+    };
+    function iconElement(classes, color) {
+        const icon = document.createElement('i');
+        icon.className = classes;
+        if (color) icon.style.color = color;
+        icon.setAttribute('aria-hidden', 'true');
+        return icon;
+    }
+    function methodCell(currency) {
+        const info = METHODS[currency];
+        const wrapper = document.createElement('span');
+        wrapper.className = 'method-badge';
+        if (info) {
+            wrapper.append(iconElement(info.icon, info.color), document.createTextNode(info.label));
+        } else {
+            wrapper.textContent = currency == null ? '-' : String(currency);
+        }
+        return wrapper;
+    }
+    function statusCell(status) {
+        const info = STATUSES[status];
+        const badge = document.createElement('span');
+        badge.className = `badge status-badge ${info ? info.classes : 'bg-secondary'}`;
+        if (info) {
+            badge.append(iconElement(info.icon), document.createTextNode(` ${info.label}`));
+        } else {
+            badge.textContent = status == null ? '-' : String(status);
+        }
+        return badge;
+    }
+    function selectMethod(value) {
+        method.value = value;
+        method.dispatchEvent(new Event('change'));
+    }
+    document.querySelectorAll('#method-picker .method-option').forEach(button => {
+        button.addEventListener('click', () => selectMethod(button.dataset.method));
+    });
     method.addEventListener('change', () => {
         const wallets = document.getElementById('wallet-data').dataset;
+        document.querySelectorAll('#method-picker .method-option').forEach(button => {
+            button.setAttribute('aria-pressed', String(button.dataset.method === method.value));
+        });
         const steam = method.value === 'STEAM';
         steamCard.hidden = !steam;
         steamCardLabel.hidden = !steam;
@@ -184,9 +249,12 @@
             !records.some(record => record.status === 'COMPLETED');
         for (const record of records) {
             const row = body.insertRow();
-            for (const value of [record.id, record.currency, record.amount, record.dateRequest, record.status, record.transactionId]) {
-                row.insertCell().textContent = value == null ? '-' : String(value);
-            }
+            row.insertCell().textContent = record.id == null ? '-' : String(record.id);
+            row.insertCell().append(methodCell(record.currency));
+            row.insertCell().textContent = record.amount == null ? '-' : String(record.amount);
+            row.insertCell().textContent = record.dateRequest == null ? '-' : String(record.dateRequest);
+            row.insertCell().append(statusCell(record.status));
+            row.insertCell().textContent = record.transactionId == null ? '-' : String(record.transactionId);
         }
         document.getElementById('history-page').textContent = `Page ${historyPage + 1}`;
         document.getElementById('history-previous').disabled = historyPage === 0;

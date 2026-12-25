@@ -572,7 +572,7 @@ class AdminWithdrawalWebTest {
         String html = page.getResponse().getContentAsString();
         assertTrue(html.contains("PayPal"));
         assertTrue(html.contains("id=\"trustpilot-invitation\""));
-        assertTrue(html.contains("href=\"https://www.trustpilot.com/review/spiriponzi.cloud\""));
+        assertTrue(html.contains("href=\"https://it.trustpilot.com/review/spiriponzi.cloud\""));
         assertTrue(html.contains("Reviews are optional and do not affect fees or rewards."));
         assertTrue(html.contains("href=\"/img/favicon.ico\""));
         assertTrue(html.contains("data-paypal=\"pay@example.com\""));
