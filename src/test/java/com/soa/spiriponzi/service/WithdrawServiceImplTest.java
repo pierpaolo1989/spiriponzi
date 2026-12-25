@@ -123,6 +123,34 @@ class WithdrawServiceImplTest {
         verify(withdrawals, times(1)).save(any());
     }
 
+    @Test
+    void steamCardsChargeFeeOnTopOfCardValueAndOnlyAllowFixedValues() {
+        stats.setAnnualPoints(31500);
+        stubBalance();
+        service.startRequest(user.getEmail(), request(31500, "STEAM", "gamer@example.com"));
+        ArgumentCaptor<WithdrawRequest> saved = ArgumentCaptor.forClass(WithdrawRequest.class);
+        verify(withdrawals).save(saved.capture());
+        assertEquals(new BigDecimal("5.25"), saved.getValue().getGrossEur());
+        assertEquals(new BigDecimal("0.25"), saved.getValue().getFeeEur());
+        assertEquals(0, stats.getAnnualPoints());
+
+        stats.setAnnualPoints(30000);
+        assertThrows(ResponseStatusException.class,
+                () -> service.startRequest(user.getEmail(), request(30000, "STEAM", "gamer@example.com")));
+        assertEquals(30000, stats.getAnnualPoints());
+    }
+
+    @Test
+    void steamCompletionRecordsCardValueNotGrossAmount() {
+        WithdrawRequest withdrawal = WithdrawRequest.builder().id(2L).user(user).amount(31500).status("APPROVED")
+                .currency("STEAM").destination("gamer@example.com")
+                .grossEur(new BigDecimal("5.25")).feeEur(new BigDecimal("0.25")).build();
+        when(withdrawals.findWithLockById(2L)).thenReturn(Optional.of(withdrawal));
+        assertThrows(ResponseStatusException.class, () -> service.complete(2L, "ORDER-1", new BigDecimal("5.25")));
+        service.complete(2L, "ORDER-1", new BigDecimal("5.00"));
+        assertEquals("COMPLETED", withdrawal.getStatus());
+    }
+
     private WithdrawRequest pending() {
         return WithdrawRequest.builder().id(1L).user(user).amount(3000).status("PENDING")
                 .currency("PAYPAL").destination("pay@example.com")

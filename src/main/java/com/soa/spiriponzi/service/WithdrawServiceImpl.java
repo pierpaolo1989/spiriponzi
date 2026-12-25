@@ -5,6 +5,7 @@ import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.regex.Pattern;
 import java.nio.charset.StandardCharsets;
 
@@ -36,6 +37,12 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class WithdrawServiceImpl implements WithdrawService {
     private static final BigDecimal FEE_EUR = new BigDecimal("0.10");
+    // Steam cards: points = (card value + 5% fee) * 6000, so the card value is exact (5, 10, 20, 50 EUR).
+    private static final Map<Integer, BigDecimal> STEAM_CARD_FEE_EUR = Map.of(
+            31500, new BigDecimal("0.25"),
+            63000, new BigDecimal("0.50"),
+            126000, new BigDecimal("1.00"),
+            315000, new BigDecimal("2.50"));
     private static final Pattern ETH_ADDRESS = Pattern.compile("0x[0-9a-fA-F]{40}");
     private static final Validator VALIDATOR = Validation.buildDefaultValidatorFactory().getValidator();
 
@@ -68,8 +75,9 @@ public class WithdrawServiceImpl implements WithdrawService {
         String currency = request.getCurrency();
         String destination = request.getDestination() == null ? "" : request.getDestination().trim();
         validateDestination(currency, destination);
+        BigDecimal fee = feeFor(currency, points);
         BigDecimal gross = BigDecimal.valueOf(points).divide(BigDecimal.valueOf(6000), 2, RoundingMode.DOWN);
-        if (gross.compareTo(FEE_EUR) <= 0) {
+        if (gross.compareTo(fee) <= 0) {
             throw badRequest("The withdrawal must exceed the fee");
         }
         User user = userRepository.findByEmail(email);
@@ -85,7 +93,7 @@ public class WithdrawServiceImpl implements WithdrawService {
         stats.setAnnualPoints(stats.getAnnualPoints() - points);
         userStatsRepository.save(stats);
         withdrawRepository.save(WithdrawRequest.builder().user(user).amount(points).currency(currency)
-                .destination(destination).grossEur(gross).feeEur(FEE_EUR)
+                .destination(destination).grossEur(gross).feeEur(fee)
                 .dateRequest(LocalDateTime.now()).status(WithdrawStatus.PENDING.name()).build());
     }
 
@@ -139,9 +147,9 @@ public class WithdrawServiceImpl implements WithdrawService {
                 || paidAmount.compareTo(BigDecimal.valueOf(1_000_000_000_000L)) >= 0) {
             throw badRequest("Invalid amount paid");
         }
-        if ("PAYPAL".equals(request.getCurrency())
+        if (("PAYPAL".equals(request.getCurrency()) || "STEAM".equals(request.getCurrency()))
                 && paidAmount.compareTo(request.getGrossEur().subtract(request.getFeeEur())) != 0) {
-            throw badRequest("PayPal amount must match the net amount in euros");
+            throw badRequest("PayPal and Steam amounts must match the net amount in euros");
         }
         request.setTransactionId(cleanReference);
         request.setPaidAmount(paidAmount);
@@ -170,6 +178,17 @@ public class WithdrawServiceImpl implements WithdrawService {
         }
     }
 
+    private static BigDecimal feeFor(String currency, int points) {
+        if (!"STEAM".equals(currency)) {
+            return FEE_EUR;
+        }
+        BigDecimal fee = STEAM_CARD_FEE_EUR.get(points);
+        if (fee == null) {
+            throw badRequest("Steam cards are available for 5, 10, 20 or 50 EUR, including the fee");
+        }
+        return fee;
+    }
+
     private static void validateDestination(String currency, String destination) {
         if (destination.length() > 254 || currency == null) {
             throw badRequest("Invalid payment destination");
@@ -188,6 +207,7 @@ public class WithdrawServiceImpl implements WithdrawService {
                 }
                 break;
             case "PAYPAL":
+            case "STEAM":
                 if (destination.isEmpty() || !VALIDATOR.validateValue(PaypalEmail.class, "email", destination).isEmpty()) {
                     throw badRequest("Invalid PayPal email");
                 }

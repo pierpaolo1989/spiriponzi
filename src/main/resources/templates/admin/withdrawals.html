@@ -47,10 +47,10 @@
                 <form th:if="${w.status == 'APPROVED'}"
                       th:action="@{/admin/withdrawals/{id}/complete(id=${w.id})}" method="post">
                     <p class="text-danger">Registra solo dopo aver effettivamente inviato e verificato il pagamento.
-                        Per BTC/ETH inserisci la quantità crypto; per PayPal l'importo netto in EUR.</p>
+                        Per BTC/ETH inserisci la quantità crypto; per PayPal e Steam l'importo netto in EUR (per Steam il valore della carta, senza commissione).</p>
                     <label th:for="|paid-${w.id}|">Importo inviato</label>
                     <input class="form-control mb-2" th:id="|paid-${w.id}|" type="number" name="paidAmount" min="0.000000000000000001" step="any" required>
-                    <label th:for="|reference-${w.id}|">ID transazione / riferimento PayPal</label>
+                    <label th:for="|reference-${w.id}|">ID transazione / riferimento PayPal o ordine Steam</label>
                     <input class="form-control mb-2" th:id="|reference-${w.id}|" name="reference" maxlength="128" required>
                     <button class="btn btn-success" type="submit">Registra pagamento effettuato</button>
                 </form>

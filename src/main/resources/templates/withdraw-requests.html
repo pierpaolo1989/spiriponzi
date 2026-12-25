@@ -65,8 +65,17 @@
                                 <option value="BTC">Bitcoin mainnet</option>
                                 <option value="ETH">Ethereum mainnet</option>
                                 <option value="PAYPAL">PayPal (EUR)</option>
+                                <option value="STEAM">Steam gift card (EUR)</option>
                             </select>
-                            <label for="destination">Wallet address or PayPal email</label>
+                            <label id="steam-card-label" for="steam-card" hidden>Steam card value</label>
+                            <select id="steam-card" class="form-control mb-2" hidden>
+                                <option value="">Choose a card value</option>
+                                <option value="31500">EUR 5 card (31,500 points, includes 5% fee)</option>
+                                <option value="63000">EUR 10 card (63,000 points, includes 5% fee)</option>
+                                <option value="126000">EUR 20 card (126,000 points, includes 5% fee)</option>
+                                <option value="315000">EUR 50 card (315,000 points, includes 5% fee)</option>
+                            </select>
+                            <label for="destination">Wallet address, PayPal email or email for the Steam card</label>
                             <input id="destination" class="form-control mb-2" maxlength="254" required autocomplete="off">
                             <div id="wallet-data" th:data-btc="${user.btcWallet}" th:data-eth="${user.ethWallet}"
                                  th:data-paypal="${user.paypalEmail}" hidden></div>
@@ -129,7 +138,10 @@
     const method = document.getElementById('method');
     const destination = document.getElementById('destination');
     const quote = document.getElementById('quote');
+    const steamCard = document.getElementById('steam-card');
+    const steamCardLabel = document.getElementById('steam-card-label');
     const error = document.getElementById('withdraw-error');
+    const STEAM_FEE_CENTS = { 31500: 25, 63000: 50, 126000: 100, 315000: 250 };
     let historyPage = 0;
     function updateQuote() {
         const value = Number(points.value);
@@ -138,14 +150,28 @@
             return;
         }
         const cents = Math.floor(value / 60);
-        quote.textContent = `Gross EUR ${(cents / 100).toFixed(2)}; fee EUR 0.10; net EUR ${((cents - 10) / 100).toFixed(2)}.`;
+        const fee = method.value === 'STEAM' ? (STEAM_FEE_CENTS[value] ?? 0) : 10;
+        quote.textContent = `Gross EUR ${(cents / 100).toFixed(2)}; fee EUR ${(fee / 100).toFixed(2)}; net EUR ${((cents - fee) / 100).toFixed(2)}.`;
     }
     points.addEventListener('input', updateQuote);
     method.addEventListener('change', () => {
         const wallets = document.getElementById('wallet-data').dataset;
+        const steam = method.value === 'STEAM';
+        steamCard.hidden = !steam;
+        steamCardLabel.hidden = !steam;
+        steamCard.required = steam;
+        points.readOnly = steam;
+        if (steam) {
+            points.value = steamCard.value;
+        }
         destination.value = method.value === 'BTC' ? (wallets.btc || '') :
             method.value === 'ETH' ? (wallets.eth || '') :
             method.value === 'PAYPAL' ? (wallets.paypal || '') : '';
+        updateQuote();
+    });
+    steamCard.addEventListener('change', () => {
+        points.value = steamCard.value;
+        updateQuote();
     });
     updateQuote();
     async function loadHistory() {
