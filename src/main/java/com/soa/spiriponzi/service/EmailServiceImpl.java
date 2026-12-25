@@ -88,6 +88,17 @@ public class EmailServiceImpl implements EmailService {
 	}
 
 	@Override
+	public void sendAdminCampaignEmail(String email, String subject, String body) throws MessagingException {
+		MimeMessage mimeMessage = javaMailSender.createMimeMessage();
+		MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, "UTF-8");
+		helper.setFrom(fromAddress);
+		helper.setTo(email);
+		helper.setSubject(subject);
+		helper.setText(body, false);
+		javaMailSender.send(mimeMessage);
+	}
+
+	@Override
 	public void sendWeeklyRecapEmail(
 			String email,
 			String weekStartingOn,

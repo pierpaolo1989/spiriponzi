@@ -90,6 +90,26 @@ class EmailServiceImplTest {
         assertTrue(message.getContent().toString().contains("Survey reward is missing."));
     }
 
+    @Test
+    void adminCampaignEmailSendsTheEditedContentAsPlainText() throws Exception {
+        Configuration configuration = mock(Configuration.class);
+        JavaMailSender mailSender = mock(JavaMailSender.class);
+        MimeMessage message = new MimeMessage(Session.getInstance(new Properties()));
+        when(mailSender.createMimeMessage()).thenReturn(message);
+        EmailServiceImpl emailService = new EmailServiceImpl(configuration, mailSender);
+        ReflectionTestUtils.setField(emailService, "fromAddress", "info@spiriponzi.cloud");
+
+        emailService.sendAdminCampaignEmail(
+                "recipient@example.com", "Campaign subject", "First line\n\nSecond line");
+
+        verify(mailSender).send(message);
+        message.saveChanges();
+        assertEquals("recipient@example.com", message.getAllRecipients()[0].toString());
+        assertEquals("Campaign subject", message.getSubject());
+        assertTrue(message.isMimeType("text/plain"));
+        assertEquals("First line\n\nSecond line", message.getContent());
+    }
+
     private String findTextPart(Part part, String mimeType) throws Exception {
         Object content = part.getContent();
         if (content instanceof Multipart multipart) {

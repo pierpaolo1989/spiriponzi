@@ -26,6 +26,7 @@ import com.soa.spiriponzi.service.CloudflareAnalyticsService;
 import com.soa.spiriponzi.service.TheoremReachCallbackService;
 import com.soa.spiriponzi.service.ClaimService;
 import com.soa.spiriponzi.service.RenderService;
+import com.soa.spiriponzi.service.AdminEmailService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -55,10 +56,11 @@ import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.doThrow;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(value = {AdminController.class, AuthController.class, AdController.class, WihdrawController.class,
-        AffiliateController.class, EarnwallPostbackController.class, ClaimController.class},
+        AffiliateController.class, EarnwallPostbackController.class, ClaimController.class, AdminEmailController.class},
         properties = "cloudflare.web-analytics.token=test-cloudflare-token")
 @Import(SecurityConfig.class)
 class AdminWithdrawalWebTest {
@@ -71,6 +73,7 @@ class AdminWithdrawalWebTest {
     @MockBean private WithdrawRepository withdrawals;
     @MockBean private WithdrawServiceImpl service;
     @MockBean private UserService userService;
+    @MockBean private AdminEmailService adminEmailService;
     @MockBean private OfferwallService offerwallService;
     @MockBean private CaptchaService captchaService;
     @MockBean private CloudflareAnalyticsService cloudflareAnalyticsService;
@@ -83,6 +86,27 @@ class AdminWithdrawalWebTest {
 
     private MockHttpSession session(String role) {
         return session(role, "test");
+    }
+
+    @Test
+    void adminEmailComposerListsEnabledUsersAndSupportsFixedRecipientTest() throws Exception {
+        when(adminEmailService.enabledRecipients()).thenReturn(
+                List.of(User.builder().id(7L).email("subscriber@example.com").enabled(true).build()));
+        MockHttpSession adminSession = session("ROLE_ADMIN");
+
+        String html = mvc.perform(get("/admin/emails").session(adminSession))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertTrue(html.contains("subscriber@example.com"));
+        assertTrue(html.contains("pierpaolo.ppdd@gmail.com"));
+        assertTrue(html.contains("Steam cards and Spiriponzi Runner"));
+
+        mvc.perform(post("/admin/emails/test").session(adminSession).with(csrf())
+                        .param("subject", "Test subject").param("body", "Test body"))
+                .andExpect(status().is3xxRedirection());
+        verify(adminEmailService).sendTest("Test subject", "Test body");
+
+        mvc.perform(get("/admin/emails").session(session("ROLE_USER")))
+                .andExpect(status().isForbidden());
     }
 
     private MockHttpSession session(String role, String email) {

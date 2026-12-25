@@ -15,6 +15,8 @@ public interface EmailService {
 
 	void sendAdminLoginCode(String email, String verificationCode) throws MessagingException;
 
+	void sendAdminCampaignEmail(String email, String subject, String body) throws MessagingException;
+
 	void sendWeeklyRecapEmail(
 			String email,
 			String weekStartingOn,
