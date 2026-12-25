@@ -155,6 +155,10 @@ class AdminWithdrawalWebTest {
         assertTrue(html.contains("Kirill Doronin, Eduard Sabirov and Zygmunt Zygmuntovich"));
         assertTrue(html.contains("id=\"world-map-title\""));
         assertEquals(10, html.split("<a class=\"ponzi-world-marker", -1).length - 1);
+        assertEquals(List.of("/ponzi-university#case-01", "/ponzi-university#case-02",
+                "/ponzi-university#case-03", "/ponzi-university#case-04", "/ponzi-university#case-05",
+                "/ponzi-university#case-06", "/ponzi-university#case-07", "/ponzi-university#case-08",
+                "/ponzi-university#case-09", "/ponzi-university#case-10"), worldMarkerTargets(html));
         assertTrue(html.contains("href=\"#case-10\""));
         assertTrue(html.contains("data-aa=\"2462874\""));
         assertTrue(html.contains("src=\"https://acceptable.a-ads.com/2462874/?size=Adaptive\""));
@@ -190,15 +194,36 @@ class AdminWithdrawalWebTest {
         assertTrue(html.contains("Charles Ponzi"));
         assertTrue(html.contains("BitConnect"));
         assertTrue(html.contains("Finiko"));
-        assertTrue(html.contains("href=\"/ponzi-university#case-01\""));
-        assertTrue(html.contains("href=\"/ponzi-university#case-10\""));
-        assertEquals(10, html.split("<a class=\"ponzi-world-marker", -1).length - 1);
+        assertFalse(html.contains("/ponzi-university#case-"));
+        List<String> expectedTargets = List.of("#pattern-ponzi", "#pattern-ponzi", "#pattern-ponzi",
+                "#pattern-ponzi", "#pattern-ponzi", "#pattern-ponzi", "#pattern-ponzi",
+                "#pattern-pyramid", "#pattern-crypto-returns", "#pattern-crypto-returns");
+        assertEquals(expectedTargets, worldMarkerTargets(html));
+        assertEquals(expectedTargets, listTargets(html, "ponzi-map"));
+        assertEquals(expectedTargets, listTargets(html, "ponzi-world-legend"));
+        for (String target : expectedTargets) {
+            assertTrue(html.contains("id=\"" + target.substring(1) + "\""));
+        }
+        assertTrue(html.contains("Select a marker to explore a related pattern in Scam Explorer."));
         int topAd = html.indexOf("id=\"scamExplorerTopAd\"");
         int searchTools = html.indexOf("id=\"scamExplorerToolsTitle\"");
         int worldMap = html.indexOf("id=\"world-map-title\"");
         int bottomAd = html.indexOf("id=\"scamExplorerBottomAd\"");
         assertTrue(topAd >= 0 && topAd < searchTools);
         assertTrue(worldMap > searchTools && bottomAd > worldMap);
+    }
+
+    private List<String> worldMarkerTargets(String html) {
+        return Pattern.compile("<a class=\"ponzi-world-marker[^\"]*\" href=\"([^\"]+)\"")
+                .matcher(html).results().map(match -> match.group(1)).toList();
+    }
+
+    private List<String> listTargets(String html, String className) {
+        Matcher list = Pattern.compile("<ol class=\"" + className + "\"[^>]*>(.*?)</ol>", Pattern.DOTALL)
+                .matcher(html);
+        assertTrue(list.find());
+        return Pattern.compile("<li><a href=\"([^\"]+)\"").matcher(list.group(1))
+                .results().map(match -> match.group(1)).toList();
     }
 
     @Test

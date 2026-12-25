@@ -50,20 +50,20 @@
 
 					<section class="card shadow-sm ponzi-map-card mb-4" aria-labelledby="historicalCasesTitle">
 						<div class="card-body">
-							<div class="ponzi-section-kicker">Ponzi University</div>
-							<h2 id="historicalCasesTitle">Explore the historical cases</h2>
-							<p class="text-muted">Compare these ten case studies with the warning signs in this guide. The examples are not all the same type of fraud, and no single pattern applies to every case.</p>
+							<div class="ponzi-section-kicker">Historical examples</div>
+							<h2 id="historicalCasesTitle">Explore cases by pattern</h2>
+							<p class="text-muted">Select a case to explore a related pattern in this guide. Cases can involve more than one pattern and do not all work in the same way.</p>
 							<ol class="ponzi-map">
-								<li><a th:href="@{/ponzi-university#case-01}"><span class="ponzi-map-number">01</span><span class="ponzi-map-label">Charles Ponzi<small>1919-1920 · United States</small></span></a></li>
-								<li><a th:href="@{/ponzi-university#case-02}"><span class="ponzi-map-number">02</span><span class="ponzi-map-label">MMM<small>1994-1997 · Russia</small></span></a></li>
-								<li><a th:href="@{/ponzi-university#case-03}"><span class="ponzi-map-number">03</span><span class="ponzi-map-label">Tom Petters<small>1990s-2008 · United States</small></span></a></li>
-								<li><a th:href="@{/ponzi-university#case-04}"><span class="ponzi-map-number">04</span><span class="ponzi-map-label">Bernard Madoff<small>1990s-2008 · United States</small></span></a></li>
-								<li><a th:href="@{/ponzi-university#case-05}"><span class="ponzi-map-number">05</span><span class="ponzi-map-label">R. Allen Stanford<small>1990s-2009 · Antigua and the Caribbean</small></span></a></li>
-								<li><a th:href="@{/ponzi-university#case-06}"><span class="ponzi-map-number">06</span><span class="ponzi-map-label">Scott Rothstein<small>2005-2009 · United States</small></span></a></li>
-								<li><a th:href="@{/ponzi-university#case-07}"><span class="ponzi-map-number">07</span><span class="ponzi-map-label">Lou Pearlman<small>1980s-2008 · United States</small></span></a></li>
-								<li><a th:href="@{/ponzi-university#case-08}"><span class="ponzi-map-number">08</span><span class="ponzi-map-label">ZeekRewards<small>2011-2012 · United States</small></span></a></li>
-								<li><a th:href="@{/ponzi-university#case-09}"><span class="ponzi-map-number">09</span><span class="ponzi-map-label">BitConnect<small>2016-2018 · International / online</small></span></a></li>
-								<li><a th:href="@{/ponzi-university#case-10}"><span class="ponzi-map-number">10</span><span class="ponzi-map-label">Finiko<small>2018-2021 · Russia</small></span></a></li>
+								<li><a href="#pattern-ponzi"><span class="ponzi-map-number">01</span><span class="ponzi-map-label">Charles Ponzi<small>1919-1920 · United States</small></span></a></li>
+								<li><a href="#pattern-ponzi"><span class="ponzi-map-number">02</span><span class="ponzi-map-label">MMM<small>1994-1997 · Russia</small></span></a></li>
+								<li><a href="#pattern-ponzi"><span class="ponzi-map-number">03</span><span class="ponzi-map-label">Tom Petters<small>1990s-2008 · United States</small></span></a></li>
+								<li><a href="#pattern-ponzi"><span class="ponzi-map-number">04</span><span class="ponzi-map-label">Bernard Madoff<small>1990s-2008 · United States</small></span></a></li>
+								<li><a href="#pattern-ponzi"><span class="ponzi-map-number">05</span><span class="ponzi-map-label">R. Allen Stanford<small>1990s-2009 · Antigua and the Caribbean</small></span></a></li>
+								<li><a href="#pattern-ponzi"><span class="ponzi-map-number">06</span><span class="ponzi-map-label">Scott Rothstein<small>2005-2009 · United States</small></span></a></li>
+								<li><a href="#pattern-ponzi"><span class="ponzi-map-number">07</span><span class="ponzi-map-label">Lou Pearlman<small>1980s-2008 · United States</small></span></a></li>
+								<li><a href="#pattern-pyramid"><span class="ponzi-map-number">08</span><span class="ponzi-map-label">ZeekRewards<small>2011-2012 · United States</small></span></a></li>
+								<li><a href="#pattern-crypto-returns"><span class="ponzi-map-number">09</span><span class="ponzi-map-label">BitConnect<small>2016-2018 · International / online</small></span></a></li>
+								<li><a href="#pattern-crypto-returns"><span class="ponzi-map-number">10</span><span class="ponzi-map-label">Finiko<small>2018-2021 · Russia</small></span></a></li>
 							</ol>
 						</div>
 					</section>
@@ -95,26 +95,28 @@
 					</section>
 
 					<div class="row" id="scamGrid">
-						<div class="col-lg-6 mb-4 scam-card" data-category="investment">
+						<div class="col-lg-6 mb-4 scam-card" id="pattern-ponzi" tabindex="-1" data-category="investment">
 							<article class="card shadow h-100">
 								<div class="card-body">
 									<span class="badge badge-primary mb-2">Investment</span>
 									<h2 class="h5 font-weight-bold">Ponzi-style investment fraud</h2>
 									<p><strong>How it works:</strong> money from newer participants is used to pay earlier participants, creating the appearance of investment returns.</p>
 									<p><strong>Warning signs:</strong> unusually steady or guaranteed returns, vague strategies, delayed withdrawals, or statements that cannot be independently checked.</p>
-									<p class="mb-0"><strong>Safer check:</strong> verify custody, audited statements and the source of profits with independent parties—not only documents supplied by the promoter.</p>
+									<p><strong>Safer check:</strong> verify custody, audited statements and the source of profits with independent parties—not only documents supplied by the promoter.</p>
+									<p class="mb-0"><strong>Related cases:</strong> Charles Ponzi, Tom Petters, Bernard Madoff, R. Allen Stanford, Scott Rothstein and Lou Pearlman. MMM also illustrates reliance on new demand and issuer-controlled prices, although its structure differed.</p>
 								</div>
 							</article>
 						</div>
 
-						<div class="col-lg-6 mb-4 scam-card" data-category="investment">
+						<div class="col-lg-6 mb-4 scam-card" id="pattern-pyramid" tabindex="-1" data-category="investment">
 							<article class="card shadow h-100">
 								<div class="card-body">
 									<span class="badge badge-primary mb-2">Investment</span>
 									<h2 class="h5 font-weight-bold">Pyramid and recruitment schemes</h2>
 									<p><strong>How it works:</strong> participants are rewarded mainly for recruiting others rather than selling useful products to real customers.</p>
 									<p><strong>Warning signs:</strong> large upfront purchases, income claims based on team size, or pressure to recruit friends and family.</p>
-									<p class="mb-0"><strong>Safer check:</strong> read the compensation plan and ask whether the business can survive on external customer sales without continual recruitment.</p>
+									<p><strong>Safer check:</strong> read the compensation plan and ask whether the business can survive on external customer sales without continual recruitment.</p>
+									<p class="mb-0"><strong>Related case:</strong> ZeekRewards combined recruitment with Ponzi-like payouts.</p>
 								</div>
 							</article>
 						</div>
@@ -131,14 +133,15 @@
 							</article>
 						</div>
 
-						<div class="col-lg-6 mb-4 scam-card" data-category="crypto">
+						<div class="col-lg-6 mb-4 scam-card" id="pattern-crypto-returns" tabindex="-1" data-category="crypto">
 							<article class="card shadow h-100">
 								<div class="card-body">
 									<span class="badge badge-warning mb-2">Crypto</span>
-									<h2 class="h5 font-weight-bold">Fake trading bots and cloud mining</h2>
-									<p><strong>How it works:</strong> a service claims that a private algorithm or mining operation generates predictable returns, while its activity and assets cannot be verified.</p>
+									<h2 class="h5 font-weight-bold">Unverifiable crypto returns and trading bots</h2>
+									<p><strong>How it works:</strong> a service claims predictable crypto returns, sometimes attributing them to a private algorithm or mining operation, while its activity and assets cannot be verified.</p>
 									<p><strong>Warning signs:</strong> fixed daily profits, secret methods, unverifiable mining capacity, or withdrawals that require more deposits.</p>
-									<p class="mb-0"><strong>Safer check:</strong> verify the company, custody and transaction history independently; never treat screenshots or a functioning dashboard as proof of real assets.</p>
+									<p><strong>Safer check:</strong> verify the company, custody and transaction history independently; never treat screenshots or a functioning dashboard as proof of real assets.</p>
+									<p class="mb-0"><strong>Related cases:</strong> BitConnect promoted a supposed trading bot; Finiko promised rapid crypto returns and displayed platform-controlled balances.</p>
 								</div>
 							</article>
 						</div>
@@ -196,7 +199,9 @@
 						No scam patterns match your search. Try a different term or category.
 					</p>
 
-					<div th:replace="~{fragments/ponzi-world-map :: worldMap}"></div>
+					<div th:with="mapTargets=${ { '#pattern-ponzi', '#pattern-ponzi', '#pattern-ponzi', '#pattern-ponzi', '#pattern-ponzi', '#pattern-ponzi', '#pattern-ponzi', '#pattern-pyramid', '#pattern-crypto-returns', '#pattern-crypto-returns' } }, mapDescription='Select a marker to explore a related pattern in Scam Explorer. Locations are approximate; BitConnect is global and online, not tied to one place.'">
+						<div th:replace="~{fragments/ponzi-world-map :: worldMap}"></div>
+					</div>
 
 					<div class="row">
 						<div class="col-12 mb-4">
@@ -252,6 +257,22 @@
 			search.addEventListener('input', filterScams);
 			category.addEventListener('change', filterScams);
 			filterScams();
+
+			function revealPattern(hash) {
+				const target = cards.find(card => `#${card.id}` === hash);
+				if (target && target.hidden) {
+					search.value = '';
+					category.value = 'all';
+					filterScams();
+					target.scrollIntoView();
+				}
+			}
+
+			document.querySelectorAll('a[href^="#pattern-"]').forEach(link => {
+				link.addEventListener('click', () => revealPattern(link.getAttribute('href')));
+			});
+			window.addEventListener('hashchange', () => revealPattern(window.location.hash));
+			revealPattern(window.location.hash);
 		})();
 	</script>
 </body>
